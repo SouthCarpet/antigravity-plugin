@@ -192,8 +192,7 @@ function reviewFinishOptions({ findingsJson, checkLocations, hunks }) {
 }
 
 /**
- * The one stderr line `--models` prints before either leg dispatches:
- * no prompt, no
+ * The one stderr line `--models` prints before either leg dispatches: no prompt, no
  * confirmation, just the fact that two agy calls (two quotas) are about to
  * run.
  *
@@ -236,7 +235,7 @@ function buildPairedRequestFields({ envelope, base, model, modelRequest, effort,
  * The exit code one `--models` leg contributes (same mapping
  * `finishForeground`'s non-completed branches already use: `cancelled` is
  * 2, every other non-completed status is 1, `completed` is 0). A leg that
- * never ran ("not_run", the halt case) contributes 0: it
+ * never ran ("not_run", the authentication halt case) contributes 0: it
  * can only ever follow a leg that already halted the pair with its own
  * non-zero code, so it is never the first non-zero leg.
  *
@@ -250,8 +249,8 @@ function pairedLegExitCode(status) {
 
 /**
  * The `jobs[]` entry for one `--models` leg that actually ran: `id`,
- * `model`, the run `status` (the envelope always
- * lists both legs with their status), and, only once the leg completed,
+ * `model`, the run `status` (both legs are always listed),
+ * and, only once the leg completed,
  * `findingsStatus` (plus a one-line `findingsError` when it is not
  * `"valid"`, and `locationCheck` when `--check-locations` was given — "one
  * check per leg, results under each leg"). `deniedActions` (with remedy, the
@@ -346,7 +345,7 @@ function reportPairedDenials(leg) {
 /**
  * The markdown rendering for `--models`' paired envelope: one line per leg,
  * then the comparison counts or a note that comparison is unavailable.
- * Kept local to this module, so `render.mjs` does not change.
+ * Kept local because only paired reviews use this rendering.
  *
  * @param {{ pairId: string, jobs: object[], comparison: object | null }} details
  * @returns {string}
@@ -369,8 +368,7 @@ function renderReviewPairedMarkdown(details) {
 
 /**
  * Report `--models`' paired envelope and compute the command's exit code
- * (the first non-zero leg
- * exit code, else 0).
+ * (the first non-zero leg exit code, else 0).
  *
  * @param {{ pairId: string, legs: Array<ReturnType<typeof buildPairedLeg>>,
  *   hunks: Array<{ path: string, newStart: number, newEnd: number }>, json: boolean }} args
