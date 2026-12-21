@@ -6,7 +6,7 @@ import { resolveWorkspaceRoot } from '../lib/workspace.mjs';
 import { resolveStateRoot } from '../lib/state.mjs';
 import { MEDIA_SCHEMA, youtubeId, localMedia, mediaError, validateLocalOptions, mediaDoctor, cleanupMedia } from '../lib/media.mjs';
 import { downloadMedia } from '../lib/media-download.mjs';
-import { reportRunPreview, resolveVisualModel, reportModelResolutionFailure, probeAgyForVerb, rememberAgyVersion, reportAgyUnavailable, createTrackedJob, patchJob, runForegroundJob, finishForeground, buildStoredResult } from '../lib/job-helpers.mjs';
+import { reportRunPreview, prepareVisualRun, rememberAgyVersion, createTrackedJob, patchJob, runForegroundJob, finishForeground, buildStoredResult } from '../lib/job-helpers.mjs';
 import { checkVisionExpectations, formatExpectationsMarkdown } from '../lib/vision-expect.mjs';
 import { createErrorEnvelope, outputCommandResult } from '../lib/render.mjs';
 import { OutputTargetError, assertNewFileTarget, displayTargetPath, resolveOutputPath, writeNewTextFile } from '../lib/output-file.mjs';
@@ -119,18 +119,14 @@ export async function run(argv = [], ctx = {}) {
     if (options.preview) return reportMediaPreview(media, options, target);
     checkYoutubeTools(media);
     const transcriptOnly = media.mode === 'transcript' && !options.prompt;
-    if (!transcriptOnly) {
-      const selection = await resolveVisualModel('media', options);
-      if (!selection.ok) return reportModelResolutionFailure('media', selection, options.json);
-      options.model = selection.model;
-      options.modelRequest = selection.request;
-    }
-    const probed = transcriptOnly ? { version: null } : await probeAgyForVerb('media');
-    if (probed.line) return reportAgyUnavailable('media', probed.line, options.json);
-    await rememberMediaVersion(workspaceRoot, probed.version, transcriptOnly);
-    job = await createTrackedJob({ workspaceRoot, kind: 'media', title: 'media', agyVersion: probed.version, request: { media: { source: media.source, mode: media.mode, quality: media.quality, videoId: media.videoId ?? null, ytDlpVersion: media.ytDlpVersion ?? null, bytes: media.bytes ?? null } } });
+    const selection = transcriptOnly ? { version: null } : await prepareVisualRun('media', options);
+    if (selection.exit) return selection.exit;
+    options.model = selection.model;
+    options.modelRequest = selection.request;
+    await rememberMediaVersion(workspaceRoot, selection.version, transcriptOnly);
+    job = await createTrackedJob({ workspaceRoot, kind: 'media', title: 'media', agyVersion: selection.version, request: { media: { source: media.source, mode: media.mode, quality: media.quality, videoId: media.videoId ?? null, ytDlpVersion: media.ytDlpVersion ?? null, bytes: media.bytes ?? null } } });
     if (media.source === 'youtube') media = await prepareYoutube(media, job, workspaceRoot, options);
-    const completed = await runPrepared(media, job, workspaceRoot, options, probed.version);
+    const completed = await runPrepared(media, job, workspaceRoot, options, selection.version);
     return finish(media, completed.job, completed.result, options, target);
   } catch (error) {
     return reportFailure(error, job, workspaceRoot, options);

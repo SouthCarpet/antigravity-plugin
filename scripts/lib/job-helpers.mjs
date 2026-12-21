@@ -2275,6 +2275,18 @@ export function storedErrorMessage(result, failed) {
 /** Re-export so command modules can pull everything from one place. */
 export { runAgyPrint, resolveAgyBin };
 
+// Explicit alias errors take precedence. An implicit fallback warning only
+// makes sense if agy is available to run the request.
+export async function prepareVisualRun(kind, options) {
+  const explicit = options.model || options["model-alias"];
+  const choice = explicit ? await resolveVisualModel(kind, options) : null;
+  if (choice && !choice.ok) return { exit: reportModelResolutionFailure(kind, choice, options.json) };
+  const probed = await probeAgyForVerb(kind);
+  if (probed.line) return { exit: reportAgyUnavailable(kind, probed.line, options.json) };
+  const selection = choice ?? await resolveVisualModel(kind, options);
+  return { ...selection, version: probed.version };
+}
+
 /** Only implicit vision and media selections may fall back to the agy default. */
 export async function resolveVisualModel(kind, options, probe = probeAgyModels) {
   if (options.model || options["model-alias"]) {

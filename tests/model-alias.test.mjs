@@ -280,7 +280,8 @@ it('missing AGY_BIN has identical complete preflight output with alias, exact id
 
 it('unset AGY_BIN uses the PATH binary and setup JSON keeps its sign-in URL on stderr', () => {
   const dir = path.join(root, 'path-bin'); fs.mkdirSync(dir);
-  const fake = writeFakeAgy(dir, 'agy', { versionOk: true, modelsText: table,
+  const current = fs.readFileSync(new URL('./fixtures/models-agy-1.6.1.txt', import.meta.url), 'utf8');
+  const fake = writeFakeAgy(dir, 'agy', { versionOk: true, modelsText: current,
     stdout: 'https://example.test/oauth\n' });
   const env = { ...process.env, PATH: dir + path.delimiter + process.env.PATH,
     ANTIGRAVITY_NO_UPDATE_CHECK: '1' };

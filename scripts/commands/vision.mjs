@@ -32,7 +32,7 @@ import { basename, extname, resolve as resolvePath } from "node:path";
 import { readCommandInput } from "../lib/args.mjs";
 import { buildVisionPrompt } from "../lib/prompt-templates.mjs";
 import { resolveWorkspaceRoot } from "../lib/workspace.mjs";
-import { reportRunPreview, resolveVisualModel, reportModelResolutionFailure, probeAgyForVerb, rememberAgyVersion, reportAgyUnavailable, finishForeground, runForegroundJob } from "../lib/job-helpers.mjs";
+import { reportRunPreview, prepareVisualRun, rememberAgyVersion, finishForeground, runForegroundJob } from "../lib/job-helpers.mjs";
 import { createErrorEnvelope, outputCommandResult } from "../lib/render.mjs";
 import { runIfMain } from "../lib/cli-entry.mjs";
 import {
@@ -184,12 +184,10 @@ export async function run(argv = [], ctx = {}) {
   const userPrompt = options.prompt ? String(options.prompt) : DEFAULT_PROMPT;
   const prompt = buildVisionPrompt({ imagePaths, userPrompt });
   if (options.preview) return reportRunPreview({ kind: "vision", prompt, options, visualDefault: true });
-  const selection = await resolveVisualModel("vision", options);
-  if (!selection.ok) return reportModelResolutionFailure("vision", selection, options.json);
-  const model = selection.model;
-  const probed = await probeAgyForVerb("vision");
-  if (probed.line) return reportAgyUnavailable("vision", probed.line, options.json);
-  await rememberAgyVersion(workspaceRoot, probed.version);
+  const selection = await prepareVisualRun("vision", options);
+  if (selection.exit) return selection.exit;
+  const { model } = selection;
+  await rememberAgyVersion(workspaceRoot, selection.version);
 
   const title = `vision: ${imagePaths.map((p) => basename(p)).join(", ")}`;
   // Record each image twice: in the lexical absolute form the prompt names
@@ -221,7 +219,7 @@ export async function run(argv = [], ctx = {}) {
     outputFormat: "json",
     cwd: workspaceRoot,
     env,
-    agyVersion: probed.version,
+    agyVersion: selection.version,
     request: { imagePaths, model, ...selection.request, userPrompt },
     onText: (delta) => process.stderr.write(delta),
   });
