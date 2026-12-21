@@ -8,6 +8,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
+- Record partial agy 1.6.1 compatibility. The account quota prevented live model checks.
 - Select Neon, Carbon, Helium or Hydrogen with `--model-alias`. Use `--effort xhigh` on supported models.
 
 ### Changed

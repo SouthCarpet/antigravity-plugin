@@ -31,9 +31,15 @@ Delegate code reviews, second opinions, fixes, screenshots, and audio/video anal
 
 Output from real runs of the 3.2.0 release code. Waiting time and some lines are cut.
 
-## New in 3.2.0
+## New in 3.3.0
 
-- **Pick a model by family.** `--model-alias neon|carbon|helium|hydrogen|flash|argon|pro|sonnet|opus|gpt-oss` selects the newest matching model from your account's `agy models` list.
+- Vision and media analysis select Neon medium from your account when available.
+- Use `--model-alias neon|carbon|helium|hydrogen` and `--effort xhigh` on supported models.
+- `status <job> --wait` reports a failed job if its worker disappears.
+
+## Features added in 3.2.0
+
+- **Pick a model by family.** `--model-alias <alias>` selects the newest matching model from your account's `agy models` list.
 - **Get a second opinion.** `review --models <a,b> --findings-json` runs the same review with two models and shows which findings both found and which only one found.
 - **Look before you spend quota.** `--preview` on task, rescue, vision, and media shows the planned request with no agy call and no download. A model alias and a YouTube download stay unresolved.
 - **Keep transcripts and answers.** `media --transcript --timestamps` adds `[HH:MM:SS]` to each caption line, and `media --output <path>` saves the answer to a new file.
@@ -94,7 +100,7 @@ If a command fails, see [Troubleshooting](./docs/INSTALL.md#troubleshooting).
 
 - In 3.3.0, `vision` and `media` look up Neon medium because the previous Flash ID is missing from some accounts. Use `--model` for an exact ID.
 - Plugin 3.2.0 is this package's version. agy is Google's Antigravity CLI, and its version moves separately.
-- Measured agy versions span 1.1.15 to 1.5.3, newest measured 1.5.3. Coverage differs by version; see [Compatibility](./docs/COMPATIBILITY.md).
+- Measured agy versions span 1.1.15 to 1.6.1, newest measured 1.6.1. The 1.6.1 check stopped at the account quota. Versions 1.5.4 through 1.6.0 were not measured. Coverage differs by version; see [Compatibility](./docs/COMPATIBILITY.md).
 - The plugin does not update itself.
 - Version numbers: **Y** in `X.Y.Z` changes for new features and larger compatible updates. **Z** changes for fixes; **X** changes only for breaking changes.
 

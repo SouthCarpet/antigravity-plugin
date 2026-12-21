@@ -1534,9 +1534,9 @@ The JSON envelope has status `preview`, jobId `null`, answer `null`, and these d
 
 - `prompt`: the text sent over stdin. A local vision or media preview includes the file path here because the real prompt names the file. No other field holds a path. For YouTube, downloaded bytes and paths are unavailable, so placeholders mark them.
 - `argv`: the shared runtime builder's ordered argv, including print timeout and the stream-json tail. Each add-dir value is the directory count as a string; an alias model value is `<unresolved alias>`.
-- `model`: an exact id or the normal default, or null for an unresolved alias or no model.
-- `modelAlias`: the requested alias, or null.
-- `modelResolution`: `default` when no model id is sent (task or rescue without a model flag), `exact` when an id is sent (including the built-in default id for vision and media), or `unresolved` for an alias.
+- `model`: an exact id, or null for an unresolved alias or no model.
+- `modelAlias`: the requested alias, the implicit `neon` alias for vision and media analysis, or null.
+- `modelResolution`: `default` when no model id is sent (task or rescue without a model flag), `exact` for an exact id, or `unresolved` for an explicit or implicit alias.
 - `modelResolutionNote`: states that the real run resolves an alias through agy models, or null.
 - `addDirCount`: number of additional readable directories. Paths are never listed as argv values.
 - Media `source`: local or youtube.

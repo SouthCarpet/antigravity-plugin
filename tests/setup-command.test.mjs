@@ -205,7 +205,7 @@ describe('/antigravity:setup — agy version warning', () => {
   });
 
   it('warns when the version is newer than the last measured version', async () => {
-    state.probe = { ok: true, version: '1.5.4' };
+    state.probe = { ok: true, version: '1.6.2' };
     const cap = captureStdio();
     try {
       await run(['--skip-vision'], {});
@@ -215,7 +215,7 @@ describe('/antigravity:setup — agy version warning', () => {
     const text = cap.out.join('');
     assert.match(
       text,
-      /antigravity:setup — agy 1\.5\.4 is newer than the last measured version 1\.5\.3; see docs\/COMPATIBILITY\.md\.\n/,
+      /antigravity:setup — agy 1\.6\.2 is newer than the last measured version 1\.6\.1; see docs\/COMPATIBILITY\.md\.\n/,
     );
   });
 
@@ -232,7 +232,7 @@ describe('/antigravity:setup — agy version warning', () => {
   });
 
   it('prints the warning line immediately after the "using <bin> v<version>" line', async () => {
-    state.probe = { ok: true, version: '1.5.4' };
+    state.probe = { ok: true, version: '1.6.2' };
     const cap = captureStdio();
     try {
       await run(['--skip-vision'], {});
@@ -240,8 +240,8 @@ describe('/antigravity:setup — agy version warning', () => {
       cap.restore();
     }
     const lines = cap.out.join('').split('\n');
-    const usingIdx = lines.findIndex((l) => l.includes('using') && l.includes('v1.5.4'));
-    assert.ok(usingIdx >= 0, 'expected a "using ... v1.5.4" line');
+    const usingIdx = lines.findIndex((l) => l.includes('using') && l.includes('v1.6.2'));
+    assert.ok(usingIdx >= 0, 'expected a "using ... v1.6.2" line');
     assert.match(lines[usingIdx + 1], /is newer than the last measured version/);
   });
 });

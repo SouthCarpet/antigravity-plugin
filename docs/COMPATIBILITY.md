@@ -10,7 +10,7 @@ when this document or the [commands reference](./COMMANDS.md) says it is
 promised.
 
 Plugin 3.2.0 is this package's version number. Measured versions of Google's
-Antigravity CLI span 1.1.15 to 1.5.3; newest measured 1.5.3. Coverage differs
+Antigravity CLI span 1.1.15 to 1.6.1; newest measured 1.6.1. Coverage differs
 by version. The 1.4.0 checks cover native discovery, `doctor`, `task`,
 `status`, `result`, running-job `cancel`, `rescue`, `review`, and one simple
 `vision` image. `setup` was not run on 1.4.0. See the
@@ -27,7 +27,7 @@ change the plugin version.
 | Public verbs | Ten: setup, review, rescue, task, media, vision, status, result, cancel, doctor. |
 | Optional YouTube tools | yt-dlp 2026.10.26; ffmpeg for video merges. Local media needs neither. |
 | Node.js | `>=22.3.0` |
-| Google Antigravity CLI | Measured versions span `agy` 1.1.15 to 1.5.3; newest measured 1.5.3. Coverage differs by version. See the [per-version table](#supported-matrix) for live results and limits. |
+| Google Antigravity CLI | Measured versions span `agy` 1.1.15 to 1.6.1; newest measured 1.6.1. Coverage differs by version. See the [per-version table](#supported-matrix) for live results and limits. |
 
 The standalone package-binary spelling (`antigravity-plugin`) is the CLI
 interface name after install. The published npm package is
@@ -62,6 +62,7 @@ probe does not promise that an unlisted agy version is compatible.
 | 1.5.0 | On 2026-11-04: setup --skip-vision, task foreground/background, status/result/cancel lifecycle, rescue, plain review and findings review, vision. The native doctor attempt was denied; its alternate skip-permission run is not a normal-wrapper pass. Probe ids dated 2026-11-04: (setup-skip-vision.txt, task-bg-wait.txt, cancel.txt, rescue.txt, review-plain.txt, review-findings.txt, vision.txt, native-doctor.txt, native-doctor-skip.txt). Media and doctor tool probes on 2026-11-06 are recorded below. | 2026-11-06 |
 | 1.5.1 | Media local and YouTube probes, near-cap file and doctor. Partial coverage and exact outcomes below. The installed binary reported 1.5.1 during these runs; 1.5.0 remains the separate measurement above. | 2026-11-06 |
 | 1.5.3 | Standalone measured pass: plugin version and review help; doctor receipt (warnings, exit 0); foreground task (OK, total=7880 in=7875 out=5); rescue (RESCUE, total=7906 in=7874 out=32); working-tree review (APPROVE, total=16895 in=15348 out=1547); vision using the existing registration (red, total=29403 in=27288 out=2115); local one-second red MP4 media (Red, total=16914 in=16353 out=561); YouTube jNQXAC9IVRw transcript-only (captions, no model or usage trailer); status list and result. The first review command used unsupported --path and was refused before agy; the supported retry passed. Not run: setup, setup --remove-vision, hosts 2 to 4, agy 1.5.2, background/cancel and other optional flags. Coverage is partial. | 2026-11-09 |
+| 1.6.1 | Partial measurement on Windows. The version, MCP server list and 23 model rows were checked. The account listed Neon, Carbon, Helium and Hydrogen. All except Carbon had xhigh variants. The first print request with `--effort xhigh` and no model hit the account quota (HTTP 429). Probes stopped. No successful inference or effort combinations were measured. Plugin doctor, task, background wait, status, result, cancel, rescue, both reviews, media, vision, setup and host integration were not measured live. Alias and default selection were tested offline against the captured listing. | 2026-12-21 |
 
 The 1.1.15 and 1.1.17 runs included the usage trailer on `vision` and
 `result`. The 1.1.24 runs covered foreground and background `rescue` and
@@ -72,7 +73,7 @@ job. The runs also covered headless auto-denial detection and the
 the same runtime paths and pass the fake-agy suite. They were not run live on
 1.1.24.
 
-The newest measured version is agy 1.5.3, on 2026-11-09. Each row states
+The newest measured version is agy 1.6.1, on 2026-12-21. Versions 1.5.4 through 1.6.0 were not measured. Each row states
 what passed and what was not run. The historical 1.3.1 row retains its
 per-verb results from 2026-10-08. The agy
 changelogs for 1.2.13 to 1.3.0 were read, not measured. The previous smoke-only measurement is agy 1.2.12, on
@@ -1379,7 +1380,7 @@ meaning:
   line saying so. If the directory cannot be changed, no step runs and the
   exit code is 1. See [`update`](./COMMANDS.md#update).
 - **`vision` default model** (3.0.0, breaking): `gemini-3.8-flash-high`. It
-  was `gemini-3.6-flash-high`. `--model gemini-3.6-flash-high` restores it.
+  was `gemini-3.6-flash-high`. `--model gemini-3.6-flash-high` selects it where still available.
 - `request.findingsJson` (additive, 2026-09): `true` on a job record started
   with `review --findings-json`, absent otherwise. The background worker
   fails the job before starting agy when the stored value is not a boolean.
@@ -1676,10 +1677,9 @@ No 2.x release announced this change first. The contract above allows a
 breaking change in a major release, so 3.0.0 makes it without a deprecation
 period.
 
-What you may notice: the `model` field of a `vision` `--json` envelope, and
-`provenance.model` on the job, name the new model. Each run costs more
-tokens. To keep the old behavior, pass `--model gemini-3.6-flash-high`. That
-model can fail with the 503 capacity error again.
+In 3.0.0, the `model` field of a `vision` `--json` envelope and
+`provenance.model` named the Flash variant. The measured runs used more
+tokens. Exact IDs still require the account to support that model.
 
 A documented public 3.x surface will be marked deprecated in release notes
 and documentation and retained through at least one subsequent 3.x minor
@@ -1776,8 +1776,8 @@ Load regression probes on 2026-11-06: `load-local` (`clip.mp4 --expect ZEBRA`) c
 - Stderr warning: agy reported a different model, with no exit-code change.
 - Module `scripts/lib/model-alias.mjs` contains parsing and numeric selection.
 
-The measured listing is agy 1.5.3 on one account: 13 `id<TAB>name` rows.
-The fixture is `tests/fixtures/models-agy-1.5.3.txt`. This proves the shape,
+The earlier listing was agy 1.5.3 on one account: 13 `id<TAB>name` rows.
+The fixtures are `tests/fixtures/models-agy-1.5.3.txt` and `tests/fixtures/models-agy-1.6.1.txt`. This proves the shape,
 not every account, future listing format, or model availability. Each alias
 matches its literal family token; `pro` never maps to `argon`. Newer agy
 versions with this shape use the same path, without a version ceiling.
@@ -1816,7 +1816,7 @@ request-id creation runs inside a synchronous mutex callback. Model facts
 remain in `provenance.requestedAlias`, `provenance.resolvedModel`, and the
 reported model. Receipt text contains only its five named keys. Plain
 doctor output and its exit rule stay unchanged except for the measured ceiling
-updated by the 1.5.3 measurement. In serial test runs on this
+updated by the partial 1.6.1 measurement. In serial test runs on this
 Windows host, ten fake-agy foreground tasks per tree took median
 2624.97 ms / maximum 3512.27 ms on the baseline, and median
 2646.26 ms / maximum 3876.15 ms on the tree with the doctor receipt.
