@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
+import { Linter } from 'eslint';
 import { parseModelsListing, selectAliasModel } from '../scripts/lib/model-alias.mjs';
 import { resolveModelsPair } from '../scripts/lib/review-compare.mjs';
 import * as jobs from '../scripts/lib/job-helpers.mjs';
@@ -55,15 +56,61 @@ test('CLI effort values include xhigh and all published choice lists agree', () 
 
 function sources(dirs) {
   return dirs.flatMap(dir => readdirSync(join(root, dir), { recursive: true })
-    .filter(file => /\.(?:[cm]?js|mdc?|json|ya?ml)$/.test(file))
+    .filter(file => /\.(?:[cm]?js|mdc?|json|ya?ml|sh)$/.test(file))
     .map(file => join(dir, file)));
 }
 
+// A model id names a version, a size or a family after its vendor prefix; the host name
+// claude-code names none. Limit: an id joined from parts ('claude-' + family) is not seen.
+const FAMILY_WORDS = new Set(['neon', 'carbon', 'helium', 'hydrogen', 'flash', 'argon', 'pro',
+  'sonnet', 'opus', 'haiku', 'fable', 'orchestrator']);
+
+function modelIds(text) {
+  return (text.match(/\b(?:gemini|claude|gpt-oss)-[\w.-]+/gi) ?? []).filter(name =>
+    name.toLowerCase().split(/[-.]/).slice(1).some(part => /^\d/.test(part) || FAMILY_WORDS.has(part)));
+}
+
+// The string and template literals of a module. Comments and regular expressions are not read.
+function literalStrings(source) {
+  const found = [];
+  const collect = { create: () => ({
+    Literal(node) { if (typeof node.value === 'string') found.push(node.value); },
+    TemplateElement(node) { found.push(node.value.raw); },
+  }) };
+  const messages = new Linter().verify(source, [{ languageOptions: { ecmaVersion: 'latest', sourceType: 'module' },
+    plugins: { inventory: { rules: { collect } } }, rules: { 'inventory/collect': 'error' } }]);
+  assert.deepEqual(messages.filter(message => message.fatal), []);
+  return found;
+}
+
+function fixedModelIds(file) {
+  const source = read(file);
+  const texts = /\.[cm]?js$/.test(file) ? literalStrings(source) : [source.replace(/^\s*#.*$/gm, '')];
+  return texts.flatMap(modelIds);
+}
+
 test('runtime defaults contain no fixed model ids', () => {
-  for (const file of sources(['bin', 'scripts'])) {
-    const source = read(file).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
-    assert.doesNotMatch(source, /(?:gemini|claude|gpt-oss)-[\w.-]+-(?:low|medium|high|xhigh)\b/i, file);
-  }
+  for (const file of sources(['bin', 'scripts'])) assert.deepEqual(fixedModelIds(file), [], file);
+});
+
+const HARD_CODED_IDS = ['gemini-3.5-pro', 'gemini-4-neon', 'claude-sonnet-5-5', 'gpt-oss-120b', 'gemini-helium'];
+for (const quote of ['"', "'", '`']) {
+  test(`the model id check reads ids in ${quote} quotes`, () => {
+    const source = HARD_CODED_IDS.map((id, i) => `const model${i} = ${quote}${id}${quote};`).join('\n');
+    assert.deepEqual(literalStrings(source).flatMap(modelIds), HARD_CODED_IDS);
+  });
+}
+
+test('the model id check ignores host names, family tokens and dated comments', () => {
+  const source = [
+    'const host = "claude-code";',
+    "const manifest = '.claude-plugin/plugin.json';",
+    "const aliases = ['neon', 'gpt-oss'];",
+    '// measured on gemini-3.5-pro',
+    '/* probed with claude-sonnet-5-5 */',
+    'const seconds = 20; // measured on gemini-4-neon-medium',
+  ].join('\n');
+  assert.deepEqual(literalStrings(source).flatMap(modelIds), []);
 });
 
 for (const [name, text, expected, reason] of [
