@@ -67,7 +67,7 @@ function sanitizeEchoedValue(value) {
 }
 
 /**
- * Revalidate a stored `request.effort` against {@link EFFORT_CHOICES} (agy's three plus the `agy-default` sentinel) before running: a
+ * Revalidate a stored `request.effort` against {@link EFFORT_CHOICES} (agy's four plus the `agy-default` sentinel) before running: a
  * legacy or hand-edited job file is not guaranteed to carry a value the CLI
  * parser would have accepted. Returns `null` when the field is absent or
  * valid, else the sanitized value for the failure message.
