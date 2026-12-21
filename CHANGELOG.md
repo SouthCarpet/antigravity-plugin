@@ -8,6 +8,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- Stop `status <job> --wait` when the background worker disappears and report the failed job.
 - Refuse model IDs that start with a dash before they can become agy flags, including both entries in `review --models`.
 
 ## [3.2.0] — 2026-11-10

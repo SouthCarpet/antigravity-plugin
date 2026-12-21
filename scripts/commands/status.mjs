@@ -25,6 +25,7 @@ import {
 import { runIfMain } from "../lib/cli-entry.mjs";
 import { readUpdateNotice } from "../lib/update.mjs";
 import {
+  checkJobWorker,
   classifyStateError,
   deniedActionsWithRemedy,
   exitCodeForJobStatus,
@@ -185,6 +186,10 @@ async function waitForSingleJob(cwd, reference, options, buildSingle) {
     const status = snap.job?.status;
     if (status === "completed" || status === "failed" || status === "cancelled") {
       return snap;
+    }
+    if (snap.job?.healthStatus === "worker_missing") {
+      const current = await checkJobWorker(snap.workspaceRoot, snap.job.id);
+      if (current?.status === "failed") return buildSingle(cwd, snap.job.id);
     }
     await sleep(POLL_MS);
   }

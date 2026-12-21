@@ -1038,6 +1038,8 @@ current session when `ANTIGRAVITY_PLUGIN_SESSION_ID` is set, or all sessions
 when it is absent. With a reference, it displays one job without session
 filtering.
 
+If the worker disappears, `status <job> --wait` confirms the loss and records a failed job with `worker_missing`. With `--exit-status`, it exits 1.
+
 A job reference can be an exact id, a unique id substring, or a 1-based index
 into the newest-first candidate list. Extra positional arguments are not
 public.

@@ -2188,32 +2188,35 @@ async function markWorkerVanished(workspaceRoot, jobId, workerPid, job, deps) {
   });
 }
 
+// Recheck the stored PID before recording failure or cleaning up a child process.
+export async function checkJobWorker(workspaceRoot, jobId, {
+  terminateTree = terminateProcessTree, isProcessAlive = processIsAlive,
+  readStartTime = readProcessStartTime, queryChildren = queryProcessChildren, platform, cleanupNow,
+} = {}) {
+  const job = readJobFile(workspaceRoot, jobId);
+  const workerPid = Number(job?.workerPid ?? job?.pid);
+  if (!isWorkerVanished(job, workerPid, isProcessAlive)) return job;
+  return markWorkerVanished(workspaceRoot, jobId, workerPid, job, {
+    terminateTree, isProcessAlive, readStartTime, queryChildren, platform, cleanupNow,
+  });
+}
+
 export async function waitForJob(
   workspaceRoot,
   jobId,
   {
     pollMs = 1000,
     timeoutMs = 30 * 60 * 1000,
-    isProcessAlive = processIsAlive,
     now = () => Date.now(),
     sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
-    terminateTree = terminateProcessTree,
-    readStartTime = readProcessStartTime,
-    queryChildren = queryProcessChildren,
-    platform,
-    cleanupNow,
+    ...workerChecks
   } = {},
 ) {
   const deadline = timeoutMs > 0 ? now() + timeoutMs : null;
   const TERMINAL = new Set(["completed", "failed", "cancelled"]);
   while (true) {
-    let job = readJobFile(workspaceRoot, jobId);
+    const job = await checkJobWorker(workspaceRoot, jobId, workerChecks);
     if (!job || TERMINAL.has(job.status)) return job;
-    const workerPid = Number(job.workerPid ?? job.pid);
-    if (isWorkerVanished(job, workerPid, isProcessAlive)) {
-      job = await markWorkerVanished(workspaceRoot, jobId, workerPid, job, { terminateTree, isProcessAlive, readStartTime, queryChildren, platform, cleanupNow });
-      if (!job || TERMINAL.has(job.status)) return job;
-    }
     if (deadline !== null && now() >= deadline) return job;
     await sleep(pollMs);
   }
