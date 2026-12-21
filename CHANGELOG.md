@@ -10,7 +10,7 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Added
 
-- Record partial agy 1.6.1 compatibility. The account quota prevented live model checks.
+- Record agy 1.6.1 as measured: all ten verbs ran live on Windows. `docs/COMPATIBILITY.md` lists what was not measured.
 - Select Neon, Carbon, Helium or Hydrogen with `--model-alias`. Use `--effort xhigh` on supported models.
 
 ### Changed

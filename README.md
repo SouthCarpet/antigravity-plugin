@@ -33,7 +33,7 @@ Output from real runs of the 3.2.0 release code. Waiting time and some lines are
 
 ## New in 3.3.0
 
-- Vision and media analysis select Neon medium from your account when available.
+- Vision and media analysis select the medium variant of the newest Neon version when your account lists it.
 - Use `--model-alias neon|carbon|helium|hydrogen` and `--effort xhigh` on supported models.
 - `status <job> --wait` reports a failed job if its worker disappears.
 
@@ -100,7 +100,7 @@ If a command fails, see [Troubleshooting](./docs/INSTALL.md#troubleshooting).
 
 - In 3.3.0, `vision` and `media` look up Neon medium because the previous Flash ID is missing from some accounts. Use `--model` for an exact ID.
 - Plugin 3.3.0 is this package's version. agy is Google's Antigravity CLI, and its version moves separately.
-- Measured agy versions span 1.1.15 to 1.6.1, newest measured 1.6.1. The 1.6.1 check stopped at the account quota. Versions 1.5.4 through 1.6.0 were not measured. Coverage differs by version; see [Compatibility](./docs/COMPATIBILITY.md).
+- Measured agy versions span 1.1.15 to 1.6.1, newest measured 1.6.1. All ten verbs ran on 1.6.1, but not every flag or media source. Versions 1.5.4 through 1.6.0 were not measured. Coverage differs by version; see [Compatibility](./docs/COMPATIBILITY.md).
 - The plugin does not update itself.
 - Version numbers: **Y** in `X.Y.Z` changes for new features and larger compatible updates. **Z** changes for fixes; **X** changes only for breaking changes.
 
@@ -154,7 +154,7 @@ See [Model aliases](docs/COMMANDS.md#model-aliases).
 - `agy --print` has no native image input, so a local MCP server delivers the pixels.
 - Answers have `Transcription`, `Observations`, and `Answer` sections. If images cannot be delivered, the answer is `VISION-UNAVAILABLE: <reason>`.
 - An answer from this channel is not evidence. Cross-check the transcript.
-- The default is the newest listed Neon medium variant. If the lookup fails, the plugin warns once and lets agy choose.
+- The default is the medium variant of the newest listed Neon version. If the lookup fails or finds no such variant, the plugin warns once and lets agy choose.
 - Formats, limits, and flags: [Commands reference](./docs/COMMANDS.md#vision).
 
 ```bash

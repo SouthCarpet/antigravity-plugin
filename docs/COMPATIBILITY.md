@@ -62,7 +62,7 @@ probe does not promise that an unlisted agy version is compatible.
 | 1.5.0 | On 2026-11-04: setup --skip-vision, task foreground/background, status/result/cancel lifecycle, rescue, plain review and findings review, vision. The native doctor attempt was denied; its alternate skip-permission run is not a normal-wrapper pass. Probe ids dated 2026-11-04: (setup-skip-vision.txt, task-bg-wait.txt, cancel.txt, rescue.txt, review-plain.txt, review-findings.txt, vision.txt, native-doctor.txt, native-doctor-skip.txt). Media and doctor tool probes on 2026-11-06 are recorded below. | 2026-11-06 |
 | 1.5.1 | Media local and YouTube probes, near-cap file and doctor. Partial coverage and exact outcomes below. The installed binary reported 1.5.1 during these runs; 1.5.0 remains the separate measurement above. | 2026-11-06 |
 | 1.5.3 | Standalone measured pass: plugin version and review help; doctor receipt (warnings, exit 0); foreground task (OK, total=7880 in=7875 out=5); rescue (RESCUE, total=7906 in=7874 out=32); working-tree review (APPROVE, total=16895 in=15348 out=1547); vision using the existing registration (red, total=29403 in=27288 out=2115); local one-second red MP4 media (Red, total=16914 in=16353 out=561); YouTube jNQXAC9IVRw transcript-only (captions, no model or usage trailer); status list and result. The first review command used unsupported --path and was refused before agy; the supported retry passed. Not run: setup, setup --remove-vision, hosts 2 to 4, agy 1.5.2, background/cancel and other optional flags. Coverage is partial. | 2026-11-09 |
-| 1.6.1 | Partial measurement on Windows. The version, MCP server list and 23 model rows were checked. The account listed Neon, Carbon, Helium and Hydrogen. All except Carbon had xhigh variants. The first print request with `--effort xhigh` and no model hit the account quota (HTTP 429). Probes stopped. No successful inference or effort combinations were measured. Plugin doctor, task, background wait, status, result, cancel, rescue, both reviews, media, vision, setup and host integration were not measured live. Alias and default selection were tested offline against the captured listing. | 2026-12-21 |
+| 1.6.1 | Standalone measured pass on Windows with plugin 3.3.0, in an isolated profile: `setup` (sign-in check and vision registration); `doctor` (status `ok`, agy `verified`); `task` foreground, and background with `status --wait` and `result`; `status` list; `cancel` of a running job; `rescue`; `review`, plain and with `--findings-json` (`findingsStatus: "valid"`), both found a planted subtraction bug; `vision` and local audio `media` without a model flag, both on `gemini-4-neon-medium`; the aliases `neon`, `carbon`, `helium` and `hydrogen`; `--effort xhigh` with the `neon` alias (`gemini-4-neon-xhigh`). Measured refusal: `--model gemini-4-neon-low --effort xhigh` failed with `run_failed`, because agy rejects the pair. agy reported no serving model, so these model ids are the requested ids. The account listed 23 models. Neon, Helium and Hydrogen had xhigh variants; Carbon did not. Not measured: `setup --skip-vision` and `--remove-vision`, video and YouTube `media`, background `rescue` and `review`, `--continue`, `--conversation`, `--add-dir`, `--preview`, `--models`, other optional flags, plugin installation and host wrappers. Coverage is partial. | 2026-12-21 |
 
 The 1.1.15 and 1.1.17 runs included the usage trailer on `vision` and
 `result`. The 1.1.24 runs covered foreground and background `rescue` and
@@ -1681,6 +1681,16 @@ In 3.0.0, the `model` field of a `vision` `--json` envelope and
 `provenance.model` named the Flash variant. The measured runs used more
 tokens. Exact IDs still require the account to support that model.
 
+**3.3.0 changed the default model of `vision` and `media`**, under the
+upstream-break exception below. Through 3.2.0, with no `--model` and no
+`--model-alias`, both sent `gemini-3.8-flash-high`. On agy 1.6.1, on
+2026-12-21, the measured account no longer listed that id, and agy refused it
+with `invalid model selection`, so a default run failed. Since 3.3.0 both take
+the medium variant of the newest Neon version from `agy models`. If the listing
+fails or holds no such variant, they send no `--model` and agy chooses. To pin
+a model, pass `--model <id>`; `--model gemini-3.8-flash-high` still selects the
+old default where the account lists it.
+
 A documented public 3.x surface will be marked deprecated in release notes
 and documentation and retained through at least one subsequent 3.x minor
 release. Ordinary removal or another backward-incompatible change then waits
@@ -1750,6 +1760,9 @@ Load regression probes on 2026-11-06: `load-local` (`clip.mp4 --expect ZEBRA`) c
 - Setup checks the same variant. On a valid listing without it, setup prints `antigravity:setup: warning: Neon medium is unavailable.`
 - Preview shows the unresolved Neon alias. Its note reads `The real run looks up Neon medium through agy models and uses the agy default if unavailable.` No fields were added to preview, JSON or job provenance.
 - A single-job status wait confirms a missing worker and records failure with `worker_missing`.
+- A `--model` value that starts with a dash, also after leading spaces, never reaches agy. The message is `runAgyPrint: model must not start with a dash`. Foreground `task`, `rescue`, `review` and `vision` print it on stderr and exit 1. A background job fails in its worker and stores it. `media` prints `Media run failed.`, exits 1 and stores it on the job. A value that starts with `--` fails earlier, during argument parsing, as `missing value for --model`.
+- `review --models` refuses a token that starts with a dash, also after leading spaces, on stderr with exit 1, before any agy call or state write. The message is `--models token "<token>" must not start with a dash`.
+- The newest measured agy version is 1.6.1. `doctor` reports it as `verified`, and `setup` and `status` print no version warning for it.
 
 ### Model aliases (3.2.0)
 
@@ -1771,8 +1784,8 @@ Load regression probes on 2026-11-06: `load-local` (`clip.mp4 --expect ZEBRA`) c
 - Stderr refusal: family absent, including the complete listing.
 - Stderr refusal: listing unavailable, with setup/exact-id remedy.
 - Stderr refusal: effort mismatch or unknown alias.
-- Stderr warning: setup found the Neon medium default absent.
-- Stderr warning: setup could not check the Neon medium default (unknown).
+- Stderr warning: setup found the pinned default absent.
+- Stderr warning: setup could not check the pinned default (unknown).
 - Stderr warning: agy reported a different model, with no exit-code change.
 - Module `scripts/lib/model-alias.mjs` contains parsing and numeric selection.
 
@@ -1816,7 +1829,7 @@ request-id creation runs inside a synchronous mutex callback. Model facts
 remain in `provenance.requestedAlias`, `provenance.resolvedModel`, and the
 reported model. Receipt text contains only its five named keys. Plain
 doctor output and its exit rule stay unchanged except for the measured ceiling
-updated by the partial 1.6.1 measurement. In serial test runs on this
+updated by the 1.5.3 measurement. In serial test runs on this
 Windows host, ten fake-agy foreground tasks per tree took median
 2624.97 ms / maximum 3512.27 ms on the baseline, and median
 2646.26 ms / maximum 3876.15 ms on the tree with the doctor receipt.
@@ -1871,7 +1884,6 @@ scheduling noise. The failure-path probe budget is 1,000 ms.
 - Stderr refusal: a malformed `--models` value (not exactly two
   comma-separated, non-empty, distinct tokens), checked before the diff is
   read. A valid call on an empty diff returns `no_changes` with no agy call.
-- A token that starts with a dash (including after leading whitespace) is refused on stderr, exit 1, before any agy call or state write.
 - Stderr refusal: a token with a control character (C0, DEL, C1) or over 200
   characters. Every refusal shows a token JSON-escaped and cut to 80
   characters, so one refusal is one line.
