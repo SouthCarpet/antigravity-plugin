@@ -93,13 +93,13 @@ If a command fails, see [Troubleshooting](./docs/INSTALL.md#troubleshooting).
 
 ## Status
 
-> **v3.2.0.** From 3.0.0, while the first number stays 3, an update
+> **v3.3.0.** From 3.0.0, while the first number stays 3, an update
 > does not break a command or output that already works. Removals are first
 > marked deprecated, stay for at least one more 3.x minor release, and happen
 > only in 4.0.0. See [`docs/COMPATIBILITY.md`](./docs/COMPATIBILITY.md).
 
 - In 3.3.0, `vision` and `media` look up Neon medium because the previous Flash ID is missing from some accounts. Use `--model` for an exact ID.
-- Plugin 3.2.0 is this package's version. agy is Google's Antigravity CLI, and its version moves separately.
+- Plugin 3.3.0 is this package's version. agy is Google's Antigravity CLI, and its version moves separately.
 - Measured agy versions span 1.1.15 to 1.6.1, newest measured 1.6.1. The 1.6.1 check stopped at the account quota. Versions 1.5.4 through 1.6.0 were not measured. Coverage differs by version; see [Compatibility](./docs/COMPATIBILITY.md).
 - The plugin does not update itself.
 - Version numbers: **Y** in `X.Y.Z` changes for new features and larger compatible updates. **Z** changes for fixes; **X** changes only for breaking changes.

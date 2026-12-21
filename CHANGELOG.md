@@ -6,6 +6,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [3.3.0] — 2026-12-21
+
 ### Added
 
 - Record partial agy 1.6.1 compatibility. The account quota prevented live model checks.
@@ -417,7 +419,8 @@ Initial release. Replaces [`gemini-plugin-cc`](https://github.com/sakibsadmansha
 
 - All ACP code, since agy does not support ACP, and live token streaming.
 
-[Unreleased]: https://github.com/SouthCarpet/antigravity-plugin/compare/v3.2.0...HEAD
+[Unreleased]: https://github.com/SouthCarpet/antigravity-plugin/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/SouthCarpet/antigravity-plugin/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/SouthCarpet/antigravity-plugin/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/SouthCarpet/antigravity-plugin/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/SouthCarpet/antigravity-plugin/compare/v3.0.0...v3.0.1
