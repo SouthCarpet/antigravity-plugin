@@ -9,7 +9,7 @@
  *   --continue        resume the last review conversation
  *   --conversation <id>  resume a specific conversation
  *   --model <id>      agy model id for this run
- *   --effort <low|medium|high|agy-default>  agy reasoning effort for this
+ *   --effort <low|medium|high|xhigh|agy-default>  agy reasoning effort for this
  *                     run; unlike `task`/`rescue` there is no plugin
  *                     default: with neither flag, no `--effort` reaches agy;
  *                     `agy-default` sends none either

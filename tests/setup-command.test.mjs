@@ -246,9 +246,9 @@ describe('/antigravity:setup — agy version warning', () => {
   });
 });
 
-// Oracle: Only a valid listing can prove the pinned id absent.
+// Oracle: Only a valid listing can prove the default absent.
 for (const [expected, models] of Object.entries({
-  present: { ok: true, text: 'gemini-3.8-flash-high\tPinned' },
+  present: { ok: true, text: 'gemini-4-neon-medium\tNeon' },
   absent: { ok: true, text: 'gemini-4-flash-medium\tNew' },
   unknown: { ok: false, reason: 'timeout' },
 })) {
@@ -262,14 +262,14 @@ for (const [expected, models] of Object.entries({
       if (expected === 'unknown') assert.equal(cap.err.join(''),
         'antigravity:setup: could not check whether the default model is still available.\n');
       if (expected === 'absent') assert.equal(cap.err.join(''),
-        'antigravity:setup: warning: default model "gemini-3.8-flash-high" is absent.\n');
+        'antigravity:setup: warning: Neon medium is unavailable.\n');
     } finally { cap.restore(); }
   });
 }
 
 it('setup JSON forwards sign-in stdout to stderr and emits only its envelope', async () => {
   state.oauthUrl = 'https://example.test/sign-in\n';
-  state.models = { ok: true, text: 'gemini-3.8-flash-high\tPinned' };
+  state.models = { ok: true, text: 'gemini-4-neon-medium\tNeon' };
   const cap = captureStdio();
   try {
     assert.equal(await run(['--skip-vision', '--json']), 0);

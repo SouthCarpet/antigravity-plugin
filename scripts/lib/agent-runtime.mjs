@@ -1515,7 +1515,7 @@ function classifyRunResult({ session, exitCode }) {
  * (Win32 error 206 / Node `ENAMETOOLONG`), and review/rescue/task briefs
  * routinely exceed it. Every invocation instead runs:
  *   `agy [--continue|--conversation <id>] [--add-dir ...]* [--model <id>]
- *        [--effort <low|medium|high>] [...extraArgs] [--json-schema <path>]
+ *        [--effort <low|medium|high|xhigh>] [...extraArgs] [--json-schema <path>]
  *        --print-timeout <duration>
  *        --disable-slash-commands --input-format stream-json --output-format
  *        stream-json --print ""`

@@ -10,7 +10,7 @@
  * `/antigravity:vision` works unattended. Pass `--skip-vision` to opt out,
  * or `--remove-vision` to remove only plugin-owned persistent entries.
  */
-import { parseModelsListing } from '../lib/model-alias.mjs';
+import { selectVisualDefault } from '../lib/model-alias.mjs';
 import { createJsonEnvelope, outputCommandResult } from '../lib/render.mjs';
 import { spawnInteractive } from '../lib/process-adapter.mjs';
 import { readCommandInput } from '../lib/args.mjs';
@@ -134,13 +134,13 @@ export async function run(argv = [], ctx = {}) {
 
 export async function checkDefaultModel(options = {}) {
   const listing = await (options.probe ?? probeAgyModels)(options);
-  const parsed = listing.ok ? parseModelsListing(listing.text) : listing;
-  if (!parsed.ok) {
+  const { check } = selectVisualDefault(listing);
+  if (check === 'unknown') {
     process.stderr.write('antigravity:setup: could not check whether the default model is still available.\n');
     return 'unknown';
   }
-  if (parsed.rows.some(({ id }) => id === 'gemini-3.8-flash-high')) return 'present';
-  process.stderr.write('antigravity:setup: warning: default model "gemini-3.8-flash-high" is absent.\n');
+  if (check === 'present') return 'present';
+  process.stderr.write('antigravity:setup: warning: Neon medium is unavailable.\n');
   return 'absent';
 }
 

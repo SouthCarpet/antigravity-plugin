@@ -172,8 +172,8 @@ A bad model or effort still emits an `error:` marker, and on agy 1.2.11 the
 bad-effort message listed `valid: low, medium, high, max`
 (`raw-fatal-bad-model.txt`, `raw-fatal-bad-effort.txt`). On agy 1.3.1 it reads
 `invalid --effort "bogus" (valid: low, medium, high, xhigh, max)`
-(`probe-D5-effort-bogus.txt`). The list now names `xhigh`, but no model
-accepts it. The plugin keeps `low|medium|high|agy-default` for this reason
+(`probe-D5-effort-bogus.txt`). The list named `xhigh`, but no tested model
+accepted it then
 (see [Effort levels on agy 1.3.1](#effort-levels-on-agy-131)).
 
 The denied member from agy 1.1.27 was `read_url` (`displayName`
@@ -388,10 +388,9 @@ The error names the levels the model has:
   each (`probe-D6-effort-matrix-extra.txt`). `gemini-3.1-pro` has only `low`
   and `high`. `gpt-oss-120b` has only `medium`.
 
-The plugin therefore keeps `low|medium|high|agy-default`. It would add a level
-that every model refuses. The plugin itself refuses `--effort xhigh` before it
-starts agy (`probe-effort-xhigh.txt`). If a later agy version accepts `xhigh`
-for a model, the plugin can add it after a probe shows it.
+At that time the plugin refused `--effort xhigh` before starting agy
+(`probe-effort-xhigh.txt`). Version 3.3.0 accepts it because agy 1.6.1
+lists models with this level.
 
 ## Public command surface
 
@@ -1052,7 +1051,7 @@ meaning:
 
 - `--model <id>` on `task` and `rescue`, forwarded to agy exactly as
   `vision`'s `--model` already was.
-- `--effort <low|medium|high>` on `task` and `rescue`. An explicit value is
+- `--effort <low|medium|high|xhigh|agy-default>` on `task` and `rescue`. An explicit value is
   forwarded verbatim. With neither `--effort` nor `--model`, the plugin sends
   `medium`, unchanged since 2.0.0. With `--model` and no `--effort`, it sends
   no `--effort` flag and stores `request.effort: "agy-default"`
@@ -1140,7 +1139,7 @@ meaning:
   `status --json`). The count is `0` when nothing was denied.
   `deniedActions` is stored on the job record and on the stored result.
   Records written by older versions have neither field and still render.
-- Stored `request.effort` (string, one of `low|medium|high|agy-default`) on
+- Stored `request.effort` (string, one of `low|medium|high|xhigh|agy-default`) on
   `task` and `rescue` job records: `medium` when the caller passed neither
   `--effort` nor `--model`; `agy-default` when the caller passed `--model` and
   no `--effort` (since 2.0.2); the explicit value otherwise.
@@ -1151,7 +1150,7 @@ meaning:
   "store what the caller gave" rule `task`/`rescue` already follow for their
   own explicit values. The background worker revalidates the stored value and
   fails the job before starting agy on an unknown one.
-- `--model <id>`, `--effort <low|medium|high|agy-default>`, and
+- `--model <id>`, `--effort <low|medium|high|xhigh|agy-default>`, and
   `--focus <text>` on `review`, forwarded on both the foreground and the
   background path. Unlike `task`/`rescue`,
   `review` has no plugin-side effort default: with neither flag given, no
@@ -1654,7 +1653,7 @@ neither `--model` nor `--effort` is unchanged. This is the compatibility
 boundary.
 
 **3.0.0 changed the default model of `vision`.** With no `--model`, `vision`
-now uses `gemini-3.8-flash-high`. Through 2.1.0 it used
+used `gemini-3.8-flash-high` in 3.0.0. Through 2.1.0 it used
 `gemini-3.6-flash-high`. This is the only breaking change in 3.0.0. Every
 verb, flag, exit code, `--json` field, and state location of 2.x keeps its
 meaning.
@@ -1704,7 +1703,7 @@ called out when it affects observable output.
 
 ## Media channel and size cap
 
-Media uses agy read_file plus --add-dir for only the file directory. It does not use the vision MCP server. The historical read_file limitation in that server header describes agy 1.1.11. On agy 1.5.0 the earlier probes delivered real audio/video; these new command probes ran against the installed agy 1.5.1 binary. The default media model is gemini-3.8-flash-high, matching vision.
+Media uses agy read_file plus --add-dir for only the file directory. It does not use the vision MCP server. The historical read_file limitation in that server header describes agy 1.1.11. On agy 1.5.0 the earlier probes delivered real audio/video; these new command probes ran against the installed agy 1.5.1 binary. Media now uses the same Neon medium lookup as vision.
 
 The cap is 100,000,000 bytes (decimal 100 MB). A real 99,993,947-byte, approximately eight-minute 480p MP4 passed on 2026-11-06 with agy 1.5.1: the answer described the picture and repeated speech, including pineapple and 42. Measured usage was total=96509 in=91222 out=5287. The fixture joins four copies of the earlier 24,982,222-byte probe. No cap reduction was needed. Probe ids dated 2026-11-06: near-generation.txt, near-cap.out and near-cap.err. The cap is a local guard, not a promise about every codec or future upstream limit.
 
@@ -1738,6 +1737,20 @@ Version-probe load measurements (2026-11-04): `agy --version` took 0.9 to 1.4 se
 
 Load regression probes on 2026-11-06: `load-local` (`clip.mp4 --expect ZEBRA`) completed with `all_found`, and `load-transcript` (YouTube `jNQXAC9IVRw`, `--transcript --prompt "One sentence."`) completed. Each ran while `npm test` was active. Both used agy 1.5.1.
 
+### Model selection in 3.3.0
+
+- `neon` selects the Neon family.
+- `carbon` selects the Carbon family.
+- `helium` selects the Helium family.
+- `hydrogen` selects the Hydrogen family.
+- Aliases exclude IDs containing `orchestrator`, ignoring case. This keeps `pro` and `neon` separate from Orchestrator.
+- `--effort xhigh` passes through on task, rescue and review. An explicit alias must have the matching suffix.
+- With no explicit selection, vision and media analysis use the newest Neon version at medium. They omit `--model` if that variant is unavailable. The vision JSON field `model` is then null.
+- The fallback prints `antigravity:<verb>: warning: <reason>. Using the agy default.` once. The verb is `vision` or `media`. Reasons are `listing failed`, `empty listing`, `unparsable listing`, `Neon family absent` and `Neon medium unavailable`.
+- Setup checks the same variant. On a valid listing without it, setup prints `antigravity:setup: warning: Neon medium is unavailable.`
+- Preview shows the unresolved Neon alias. Its note reads `The real run looks up Neon medium through agy models and uses the agy default if unavailable.` No fields were added to preview, JSON or job provenance.
+- A single-job status wait confirms a missing worker and records failure with `worker_missing`.
+
 ### Model aliases (3.2.0)
 
 - Flag `--model-alias <alias>` on task, rescue, review, vision, and media.
@@ -1758,8 +1771,8 @@ Load regression probes on 2026-11-06: `load-local` (`clip.mp4 --expect ZEBRA`) c
 - Stderr refusal: family absent, including the complete listing.
 - Stderr refusal: listing unavailable, with setup/exact-id remedy.
 - Stderr refusal: effort mismatch or unknown alias.
-- Stderr warning: setup found the pinned default absent.
-- Stderr warning: setup could not check the pinned default (unknown).
+- Stderr warning: setup found the Neon medium default absent.
+- Stderr warning: setup could not check the Neon medium default (unknown).
 - Stderr warning: agy reported a different model, with no exit-code change.
 - Module `scripts/lib/model-alias.mjs` contains parsing and numeric selection.
 

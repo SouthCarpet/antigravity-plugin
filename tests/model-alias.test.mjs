@@ -78,7 +78,7 @@ for (const [name, opts] of Object.entries({ missing: null, exit: { exitCode: 3 }
   });
 }
 it('setup distinguishes a valid present table from a valid absent table', async () => {
-  assert.equal(await checkDefaultModel({ probe: async () => ({ ok: true, text: table }) }), 'present');
+  assert.equal(await checkDefaultModel({ probe: async () => ({ ok: true, text: 'gemini-4-neon-medium\tNeon' }) }), 'present');
   assert.equal(await checkDefaultModel({ probe: async () => ({ ok: true, text: 'flash-9-medium\tNew' }) }),
     'absent');
 });

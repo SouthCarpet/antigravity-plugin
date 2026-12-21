@@ -12,7 +12,7 @@ after(()=>fs.rmSync(root,{recursive:true,force:true}));
 const bin=path.resolve('bin/antigravity.mjs');
 const touch=path.join(root,'spawned');
 const fake=writeFakeAgy(root,'preview-agy',{versionOk:true,echoArgsStderr:true,touchFile:touch,
- modelsText:'flash-4-medium\tFlash\n',stdout:'{"event":"result","result":{"status":"SUCCESS","response":"ok"}}\n'});
+ modelsText:'gemini-4-neon-medium\tNeon\nflash-4-medium\tFlash\n',stdout:'{"event":"result","result":{"status":"SUCCESS","response":"ok"}}\n'});
 // Tool markers cover yt-dlp and ffmpeg even if preview accidentally reaches mediaDoctor.
 writeFakeAgy(root,'agy',{versionOk:true,touchFile:touch});
 writeFakeAgy(root,'yt-dlp',{versionOk:true,touchFile:touch});
@@ -47,7 +47,13 @@ for(const kind of ['task','rescue','vision','media']) {
    const jobId=JSON.parse(real.stdout).jobId;
    const job=JSON.parse(fs.readFileSync(path.join(resolveStateDir(f.dir,{CLAUDE_PLUGIN_DATA:f.data}),'jobs',jobId+'.json')));
    const actual=job.result.stderr.split(/\r?\n/).filter(l=>l.startsWith('arg=')).map(l=>l.slice(4));
-   if(modelFlags[0]==='--model-alias') {
+   const automatic = !modelFlags.length && ['vision', 'media'].includes(kind);
+   if (automatic) {
+    assert.equal(actual[actual.indexOf('--model') + 1], 'gemini-4-neon-medium');
+    assert.equal(p.details.modelAlias, 'neon');
+    assert.match(p.details.modelResolutionNote, /medium/);
+   }
+   if(automatic || modelFlags[0]==='--model-alias') {
     actual[actual.indexOf('--model')+1]='<unresolved alias>';
     assert.equal(p.details.model,null);assert.equal(p.details.modelResolution,'unresolved');
     assert.match(p.details.modelResolutionNote,/agy models/);

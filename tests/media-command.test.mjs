@@ -20,7 +20,7 @@ mock.module("../scripts/lib/agent-runtime.mjs", {
       };
     },
     resolveAgyBin: () => "agy",
-    probeAgyModels: async () => ({ ok: false, reason: 'not scripted' }),
+    probeAgyModels: async () => ({ ok: true, text: 'gemini-4-neon-medium\tNeon' }),
     probeAgy: async () => ({ ok: true, version: "test" }),
     DEFAULT_AGY_BIN: "agy",
   },
@@ -52,7 +52,7 @@ test("local wav reaches agy with only its directory granted and measured details
   assert.equal(payload.details.expectationSummary, "all_found");
   assert.equal(payload.details.durationSeconds, 1);
   assert.deepEqual(calls[0].addDirs.map((dir) => fs.realpathSync.native(dir)), [fs.realpathSync.native(dir)]);
-  assert.equal(calls[0].model, "gemini-3.8-flash-high");
+  assert.equal(calls[0].model, "gemini-4-neon-medium");
   assert.match(calls[0].prompt, /read_file/);
   const job = readJobFile(dir, payload.jobId);
   assert.equal(job.kind, "media");

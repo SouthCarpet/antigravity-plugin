@@ -12,7 +12,7 @@
  *   --add-dir <path>      additional workspace dir (repeatable)
  *   --mode <plan|accept-edits>  agy execution mode for this run
  *   --model <id>          agy model id for this run
- *   --effort <low|medium|high|agy-default>  agy reasoning effort for this run;
+ *   --effort <low|medium|high|xhigh|agy-default>  agy reasoning effort for this run;
  *                         medium when absent and no --model is given; with
  *                         --model and no --effort no flag is sent (the model
  *                         id decides); agy-default sends no --effort flag at

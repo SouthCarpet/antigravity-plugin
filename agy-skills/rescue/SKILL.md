@@ -1,6 +1,6 @@
 ---
 name: antigravity:rescue
-description: Delegate a task to Google Antigravity (agy) for debugging, implementation, or deeper investigation
+description: Delegate a task to Google Antigravity (agy) for debugging, implementation, or deeper investigation. Supports --effort low|medium|high|xhigh|agy-default and --model-alias.
 ---
 
 STOP. This command runs a program. It is not a request for you to answer.

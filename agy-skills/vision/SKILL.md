@@ -1,6 +1,6 @@
 ---
 name: antigravity:vision
-description: Ask Google Antigravity (agy) to look at one or more image files via the vision MCP channel
+description: Ask Google Antigravity (agy) to look at one or more image files via the vision MCP channel. Analysis defaults to Neon medium from agy models when available.
 ---
 
 STOP. This command runs a program. It is not a request for you to answer.

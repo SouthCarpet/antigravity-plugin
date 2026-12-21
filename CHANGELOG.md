@@ -6,6 +6,15 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+### Added
+
+- Select Neon, Carbon, Helium or Hydrogen with `--model-alias`. Use `--effort xhigh` on supported models.
+
+### Changed
+
+- Vision and media analysis now look up Neon medium because the previous Flash ID is missing from some accounts. If the lookup fails, the plugin warns once and lets agy choose.
+- The `pro` alias skips Orchestrator models.
+
 ### Fixed
 
 - Stop `status <job> --wait` when the background worker disappears and report the failed job.

@@ -33,7 +33,7 @@ Output from real runs of the 3.2.0 release code. Waiting time and some lines are
 
 ## New in 3.2.0
 
-- **Pick a model by family.** `--model-alias flash|argon|pro|sonnet|opus|gpt-oss` selects the newest matching model from your account's `agy models` list.
+- **Pick a model by family.** `--model-alias neon|carbon|helium|hydrogen|flash|argon|pro|sonnet|opus|gpt-oss` selects the newest matching model from your account's `agy models` list.
 - **Get a second opinion.** `review --models <a,b> --findings-json` runs the same review with two models and shows which findings both found and which only one found.
 - **Look before you spend quota.** `--preview` on task, rescue, vision, and media shows the planned request with no agy call and no download. A model alias and a YouTube download stay unresolved.
 - **Keep transcripts and answers.** `media --transcript --timestamps` adds `[HH:MM:SS]` to each caption line, and `media --output <path>` saves the answer to a new file.
@@ -92,7 +92,7 @@ If a command fails, see [Troubleshooting](./docs/INSTALL.md#troubleshooting).
 > marked deprecated, stay for at least one more 3.x minor release, and happen
 > only in 4.0.0. See [`docs/COMPATIBILITY.md`](./docs/COMPATIBILITY.md).
 
-- 3.0.0 changed one default: `vision` now uses `gemini-3.8-flash-high`. Pass `--model gemini-3.6-flash-high` to keep the old model. See [`CHANGELOG.md`](./CHANGELOG.md).
+- In 3.3.0, `vision` and `media` look up Neon medium because the previous Flash ID is missing from some accounts. Use `--model` for an exact ID.
 - Plugin 3.2.0 is this package's version. agy is Google's Antigravity CLI, and its version moves separately.
 - Measured agy versions span 1.1.15 to 1.5.3, newest measured 1.5.3. Coverage differs by version; see [Compatibility](./docs/COMPATIBILITY.md).
 - The plugin does not update itself.
@@ -137,9 +137,10 @@ Flags, defaults, and exit codes: [Commands reference](./docs/COMMANDS.md). Measu
 
 `update` is a standalone convenience command, not one of the ten verbs. Flags and exit codes: [Commands reference](./docs/COMMANDS.md).
 
-Model choice also supports `--model-alias flash|argon|pro|sonnet|opus|gpt-oss`
+Model choice also supports `--model-alias neon|carbon|helium|hydrogen|flash|argon|pro|sonnet|opus|gpt-oss`
 on task, rescue, review, vision, and media. It selects from this account's
-`agy models` listing. Exact `--model` remains unchanged.
+`agy models` listing. Exact IDs skip the lookup. The `pro` alias excludes Orchestrator.
+Use `--effort xhigh` on task, rescue or review with a model that supports it.
 See [Model aliases](docs/COMMANDS.md#model-aliases).
 
 ## Vision
@@ -147,7 +148,7 @@ See [Model aliases](docs/COMMANDS.md#model-aliases).
 - `agy --print` has no native image input, so a local MCP server delivers the pixels.
 - Answers have `Transcription`, `Observations`, and `Answer` sections. If images cannot be delivered, the answer is `VISION-UNAVAILABLE: <reason>`.
 - An answer from this channel is not evidence. Cross-check the transcript.
-- The default model is `gemini-3.8-flash-high` (before 3.0.0: `gemini-3.6-flash-high`).
+- The default is the newest listed Neon medium variant. If the lookup fails, the plugin warns once and lets agy choose.
 - Formats, limits, and flags: [Commands reference](./docs/COMMANDS.md#vision).
 
 ```bash
@@ -158,7 +159,7 @@ npx @southcarpet/antigravity-plugin vision ./screenshot.png --prompt "Which text
 
 Send a local audio or video file with `media ./clip.mp4`. agy opens the exact file with `read_file` (measured on agy 1.5.0, 1.5.1, and 1.5.3), with `--add-dir` limited to its directory. The whole directory of the file is readable for the run; keep unrelated files out of it. Media bytes reach Google. For YouTube, yt-dlp downloads the file first, then that file reaches Google.
 
-YouTube needs yt-dlp on PATH (`winget install yt-dlp.yt-dlp` or `py -m pip install --user yt-dlp`). Merging video formats needs ffmpeg. Default quality is 360p; use `--quality 480p`, `--quality 720p`, `--audio`, or `--transcript`. Transcript-only mode prints captions without a model call; add `--timestamps` for `[HH:MM:SS]` prefixes, or `--prompt` to ask about them. `--output <path>` saves the answer text to a new file and never overwrites. Downloads are deleted after the job unless `--keep`. Local files have a 100,000,000-byte cap. The default model matches vision: `gemini-3.8-flash-high`.
+YouTube needs yt-dlp on PATH (`winget install yt-dlp.yt-dlp` or `py -m pip install --user yt-dlp`). Merging video formats needs ffmpeg. Default quality is 360p; use `--quality 480p`, `--quality 720p`, `--audio`, or `--transcript`. Transcript-only mode prints captions without a model call; add `--timestamps` for `[HH:MM:SS]` prefixes, or `--prompt` to ask about them. `--output <path>` saves the answer text to a new file and never overwrites. Downloads are deleted after the job unless `--keep`. Local files have a 100,000,000-byte cap. Media analysis uses the same Neon medium lookup and fallback as vision.
 
 `media ./speech.wav --expect pineapple --json`
 

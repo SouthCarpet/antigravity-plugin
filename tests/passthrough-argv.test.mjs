@@ -34,7 +34,7 @@ before(() => {
   stubDir = fs.mkdtempSync(path.join(os.tmpdir(), 'antigravity-argv-'));
   // versionOk: the verbs probe `agy --version` first; this fake must pass
   // that probe and fail only the run.
-  echoAgy = writeFakeAgy(stubDir, 'agy-echo', { echoArgsStderr: true, exitCode: 1, versionOk: true });
+  echoAgy = writeFakeAgy(stubDir, 'agy-echo', { modelsText: 'gemini-4-neon-medium\tNeon\n', echoArgsStderr: true, exitCode: 1, versionOk: true });
   successAgy = writeFakeAgy(stubDir, 'agy-success', {
     stdout: '{"event":"result","result":{"status":"SUCCESS","response":"done"}}\n',
     echoArgsStderr: true, exitCode: 0, versionOk: true,
@@ -206,12 +206,21 @@ describe('--mode <plan|accept-edits> reaches agy argv; anything else is an ArgsE
   });
 });
 
-describe('--effort <low|medium|high> reaches agy argv; anything else is an ArgsError', () => {
+describe('--effort <low|medium|high|xhigh> reaches agy argv; anything else is an ArgsError', () => {
   const DEFAULT_BUDGET_ARGV_TAIL = [
     '--print-timeout', '1860s',
     '--disable-slash-commands',
     '--input-format', 'stream-json', '--output-format', 'stream-json', '--print', '',
   ];
+
+  it('task forwards xhigh verbatim for a matching Neon variant', () => {
+    const { work, data } = freshDirs();
+    const res = runVerb(['task', 'x', '--foreground', '--model', 'gemini-4-neon-xhigh',
+      '--effort', 'xhigh'], makeEnv(data), work);
+    assert.equal(res.status, 1, res.stderr);
+    assert.deepEqual(argvOf(res.stderr), ['--model', 'gemini-4-neon-xhigh',
+      '--effort', 'xhigh', ...DEFAULT_BUDGET_ARGV_TAIL]);
+  });
 
   it('rescue --effort low lands as `--effort low`, with no --model, before the tail', () => {
     const { work, data } = freshDirs();
@@ -289,7 +298,7 @@ describe('--effort <low|medium|high> reaches agy argv; anything else is an ArgsE
       assert.equal(res.status, 1, res.stderr);
       assert.match(
         res.stderr,
-        /antigravity:(rescue|task) — invalid value for --effort: "max" \(expected low\|medium\|high\|agy-default\)/,
+        /antigravity:(rescue|task) — invalid value for --effort: "max" \(expected low\|medium\|high\|xhigh\|agy-default\)/,
       );
       assert.deepEqual(argvOf(res.stderr), [], 'agy must not be spawned');
     }
@@ -495,13 +504,32 @@ describe('vision default model', () => {
     '--input-format', 'stream-json', '--output-format', 'stream-json', '--print', '',
   ];
 
-  it('vision without --model sends gemini-3.8-flash-high and no --effort', () => {
+  it('vision without --model sends gemini-4-neon-medium and no --effort', () => {
     const { work, data } = freshDirs();
     const img = path.join(work, 'shot.png');
     fs.writeFileSync(img, 'not-a-real-png');
     const res = runVerb(['vision', img], makeEnv(data), work);
     assert.equal(res.status, 1, res.stderr);
-    assert.deepEqual(argvOf(res.stderr), ['--model', 'gemini-3.8-flash-high', ...VISION_ARGV_TAIL]);
+    assert.deepEqual(argvOf(res.stderr), ['--model', 'gemini-4-neon-medium', ...VISION_ARGV_TAIL]);
+  });
+
+  it('vision drops a tampered listing, warns once and lets agy choose', () => {
+    const { work, data } = freshDirs();
+    const img = path.join(work, 'shot.png');
+    fs.writeFileSync(img, 'fixture');
+    const fake = writeFakeAgy(stubDir, 'bad-list', { modelsText: '-neon-medium\tPrivate\n',
+      versionOk: true, echoArgsStderr: true, stdout: '{"event":"result","result":{"status":"SUCCESS","response":"ok"}}\n' });
+    const res = runVerb(['vision', img, '--json'], { ...makeEnv(data), AGY_BIN: fake }, work);
+    assert.equal(res.status, 0, res.stderr);
+    const { jobId, model } = JSON.parse(res.stdout);
+    const files = fs.readdirSync(data, { recursive: true }).filter(file => file.endsWith(jobId + '.json'));
+    assert.equal(files.length, 1);
+    const stored = JSON.parse(fs.readFileSync(path.join(data, files[0]), 'utf8'));
+    assert.deepEqual(argvOf(stored.result.stderr), VISION_ARGV_TAIL);
+    assert.equal(model, null);
+    assert.deepEqual(res.stderr.split(/\r?\n/).filter(line => line.includes('warning:')),
+      ['antigravity:vision: warning: unparsable listing. Using the agy default.']);
+    assert.doesNotMatch(res.stderr, /Private/);
   });
 
   it('vision --model gemini-3.6-flash-high keeps the 2.x default reachable', () => {

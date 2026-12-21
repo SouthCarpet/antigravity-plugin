@@ -6,7 +6,7 @@ import { resolveWorkspaceRoot } from '../lib/workspace.mjs';
 import { resolveStateRoot } from '../lib/state.mjs';
 import { MEDIA_SCHEMA, youtubeId, localMedia, mediaError, validateLocalOptions, mediaDoctor, cleanupMedia } from '../lib/media.mjs';
 import { downloadMedia } from '../lib/media-download.mjs';
-import { reportRunPreview, resolveRequestModel, reportModelResolutionFailure, probeAgyForVerb, rememberAgyVersion, reportAgyUnavailable, createTrackedJob, patchJob, runForegroundJob, finishForeground, buildStoredResult } from '../lib/job-helpers.mjs';
+import { reportRunPreview, resolveVisualModel, reportModelResolutionFailure, probeAgyForVerb, rememberAgyVersion, reportAgyUnavailable, createTrackedJob, patchJob, runForegroundJob, finishForeground, buildStoredResult } from '../lib/job-helpers.mjs';
 import { checkVisionExpectations, formatExpectationsMarkdown } from '../lib/vision-expect.mjs';
 import { createErrorEnvelope, outputCommandResult } from '../lib/render.mjs';
 import { OutputTargetError, assertNewFileTarget, displayTargetPath, resolveOutputPath, writeNewTextFile } from '../lib/output-file.mjs';
@@ -43,12 +43,13 @@ async function prepareYoutube(media, job, workspaceRoot, options) {
 }
 
 async function runPrepared(media, job, workspaceRoot, options, agyVersion) {
-  const model = media.mode === 'transcript' && !options.prompt ? null : options.model ?? 'gemini-3.8-flash-high';
+  const transcriptOnly = media.mode === 'transcript' && !options.prompt;
+  const model = transcriptOnly ? null : options.model;
   const addDirs = media.mode === 'transcript' ? [] : [dirname(media.mediaPath)];
   const request = { model, ...options.modelRequest, mode: 'print', addDirs, media: Object.fromEntries(
     ['source', 'mode', 'quality', 'videoId', 'bytes', 'ytDlpVersion'].map((key) => [key, media[key] ?? null])) };
   job = await patchJob(workspaceRoot, job.id, { request, provenance: { ...job.provenance, ...request.media, ...options.modelRequest, model, addDirCount: addDirs.length } });
-  if (media.mode === 'transcript' && !options.prompt) {
+  if (transcriptOnly) {
     const result = { status: 'completed', stdout: media.text, stderr: '', exitCode: 0, usage: null, durationSeconds: null };
     await patchJob(workspaceRoot, job.id, { status: 'completed', phase: 'completed', completedAt: new Date().toISOString(), result: buildStoredResult(result) });
     return { job: { ...job, status: 'completed' }, result };
@@ -119,7 +120,7 @@ export async function run(argv = [], ctx = {}) {
     checkYoutubeTools(media);
     const transcriptOnly = media.mode === 'transcript' && !options.prompt;
     if (!transcriptOnly) {
-      const selection = await resolveMediaModel(options);
+      const selection = await resolveVisualModel('media', options);
       if (!selection.ok) return reportModelResolutionFailure('media', selection, options.json);
       options.model = selection.model;
       options.modelRequest = selection.request;
@@ -151,10 +152,6 @@ async function reportFailure(error, job, workspaceRoot, options) {
 export default run;
 runIfMain(import.meta.url, run);
 
-function resolveMediaModel(options) {
-  return resolveRequestModel({ modelOption: options.model, aliasOption: options['model-alias'] });
-}
-
 async function rememberMediaVersion(workspaceRoot, version, transcriptOnly) {
   if (!transcriptOnly) await rememberAgyVersion(workspaceRoot, version);
 }
@@ -166,7 +163,7 @@ function reportMediaPreview(media, options, target) {
     ? { ...media, mediaPath: '<downloaded media>', text: '<downloaded transcript>' } : media,
     options.prompt ?? 'Describe the content and transcribe speech.');
   return reportRunPreview({ kind: 'media', prompt, options,
-    defaultModel: transcriptOnly ? null : 'gemini-3.8-flash-high',
+    visualDefault: !transcriptOnly,
     addDirs: media.mode === 'transcript' ? [] : [pending ? '<download directory>' : dirname(media.mediaPath)],
     details: { source: media.source, mode: media.mode, quality: media.quality, videoId: media.videoId ?? null,
       agyCall: !transcriptOnly, ...(transcriptOnly ? { argv: [], model: null } : {}),

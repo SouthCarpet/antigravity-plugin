@@ -14,7 +14,7 @@
  *
  * Flags:
  *   --prompt <text>   question to ask about the image(s); default: generic description
- *   --model <id>      agy model id (default gemini-3.8-flash-high)
+ *   --model <id>      agy model id (default Neon medium from agy models)
  *   --json            output JSON instead of markdown
  *   --cwd <dir>       override working directory
  *   --expect <text>   repeatable; after a completed answer, check this text
@@ -32,7 +32,7 @@ import { basename, extname, resolve as resolvePath } from "node:path";
 import { readCommandInput } from "../lib/args.mjs";
 import { buildVisionPrompt } from "../lib/prompt-templates.mjs";
 import { resolveWorkspaceRoot } from "../lib/workspace.mjs";
-import { reportRunPreview, resolveRequestModel, reportModelResolutionFailure, probeAgyForVerb, rememberAgyVersion, reportAgyUnavailable, finishForeground, runForegroundJob } from "../lib/job-helpers.mjs";
+import { reportRunPreview, resolveVisualModel, reportModelResolutionFailure, probeAgyForVerb, rememberAgyVersion, reportAgyUnavailable, finishForeground, runForegroundJob } from "../lib/job-helpers.mjs";
 import { createErrorEnvelope, outputCommandResult } from "../lib/render.mjs";
 import { runIfMain } from "../lib/cli-entry.mjs";
 import {
@@ -44,7 +44,6 @@ import {
 } from "../lib/vision-capability.mjs";
 import { checkVisionExpectations, formatExpectationsMarkdown, validateExpectOption } from "../lib/vision-expect.mjs";
 
-const DEFAULT_MODEL = "gemini-3.8-flash-high";
 const DEFAULT_PROMPT =
   "Describe this image in concrete, specific detail: layout, elements, colors, text, and anything unusual.";
 
@@ -184,10 +183,10 @@ export async function run(argv = [], ctx = {}) {
 
   const userPrompt = options.prompt ? String(options.prompt) : DEFAULT_PROMPT;
   const prompt = buildVisionPrompt({ imagePaths, userPrompt });
-  if (options.preview) return reportRunPreview({ kind: "vision", prompt, options, defaultModel: DEFAULT_MODEL });
-  const selection = await resolveRequestModel({ modelOption: options.model, aliasOption: options["model-alias"] });
+  if (options.preview) return reportRunPreview({ kind: "vision", prompt, options, visualDefault: true });
+  const selection = await resolveVisualModel("vision", options);
   if (!selection.ok) return reportModelResolutionFailure("vision", selection, options.json);
-  const model = selection.model ?? DEFAULT_MODEL;
+  const model = selection.model;
   const probed = await probeAgyForVerb("vision");
   if (probed.line) return reportAgyUnavailable("vision", probed.line, options.json);
   await rememberAgyVersion(workspaceRoot, probed.version);
