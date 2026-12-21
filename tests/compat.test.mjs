@@ -78,6 +78,9 @@ describe("classifyAgyVersion", () => {
     ["1.3.2", "unmeasured"],
     ["1.4.0", "verified"],
     ["1.4.1", "unmeasured"],
+    ["1.6.0", "unmeasured"],
+    ["1.6.1", "verified"],
+    ["1.6.2", "beyond_measured"],
     ["2.0.0", "beyond_measured"],
   ];
 
