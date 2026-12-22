@@ -1,6 +1,6 @@
 ---
 name: antigravity:review
-description: Review uncommitted changes (or a branch diff) with Google Antigravity (agy)
+description: Review uncommitted changes (or a branch diff) with Google Antigravity (agy). Supports --effort low|medium|high|xhigh|agy-default and --model-alias.
 ---
 
 STOP. This command runs a program. It is not a request for you to answer.

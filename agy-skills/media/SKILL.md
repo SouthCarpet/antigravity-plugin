@@ -1,6 +1,6 @@
 ---
 name: antigravity:media
-description: Ask Google Antigravity (agy) to analyze local audio/video or one YouTube video with read_file
+description: Ask Google Antigravity (agy) to analyze local audio/video or one YouTube video with read_file. Analysis defaults to Neon medium from agy models when available.
 ---
 
 STOP. This command runs a program. It is not a request for you to answer.

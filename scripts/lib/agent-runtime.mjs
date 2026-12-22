@@ -982,6 +982,9 @@ export function printTimeoutArg(timeoutMs) {
  * @returns {string[]}
  */
 export function buildAgyArgs({ mode, conversationId, addDirs, model, effort, extraArgs, jsonSchemaPath, timeoutMs }) {
+  if (model && String(model).trimStart().startsWith('-')) {
+    throw new TypeError('runAgyPrint: model must not start with a dash');
+  }
   const args = [];
   if (mode === 'continue') args.push('--continue');
   if (mode === 'conversation') {
@@ -1512,7 +1515,7 @@ function classifyRunResult({ session, exitCode }) {
  * (Win32 error 206 / Node `ENAMETOOLONG`), and review/rescue/task briefs
  * routinely exceed it. Every invocation instead runs:
  *   `agy [--continue|--conversation <id>] [--add-dir ...]* [--model <id>]
- *        [--effort <low|medium|high>] [...extraArgs] [--json-schema <path>]
+ *        [--effort <low|medium|high|xhigh>] [...extraArgs] [--json-schema <path>]
  *        --print-timeout <duration>
  *        --disable-slash-commands --input-format stream-json --output-format
  *        stream-json --print ""`

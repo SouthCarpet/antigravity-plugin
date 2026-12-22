@@ -718,7 +718,7 @@ describe('worker persisted-request allowlist', () => {
 });
 
 // The worker revalidates a
-// stored request.effort against EFFORT_CHOICES (agy's three plus the
+// stored request.effort against EFFORT_CHOICES (agy's four plus the
 // agy-default sentinel) before running — a hand-edited or legacy job file
 // is not guaranteed to carry a value the CLI parser would have accepted.
 describe('worker persisted-request effort revalidation', () => {

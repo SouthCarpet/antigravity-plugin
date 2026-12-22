@@ -6,6 +6,23 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [3.3.0] — 2026-12-21
+
+### Added
+
+- Record agy 1.6.1 as measured: all ten verbs ran live on Windows. `docs/COMPATIBILITY.md` lists what was not measured.
+- Select Neon, Carbon, Helium or Hydrogen with `--model-alias`. Use `--effort xhigh` on supported models.
+
+### Changed
+
+- Vision and media analysis now look up Neon medium because the previous Flash ID is missing from some accounts. If the lookup fails, the plugin warns once and lets agy choose.
+- The `pro` alias skips Orchestrator models.
+
+### Fixed
+
+- Stop `status <job> --wait` when the background worker disappears and report the failed job.
+- Refuse model IDs that start with a dash before they can become agy flags, including both entries in `review --models`.
+
 ## [3.2.0] — 2026-11-10
 
 ### Added
@@ -402,7 +419,8 @@ Initial release. Replaces [`gemini-plugin-cc`](https://github.com/sakibsadmansha
 
 - All ACP code, since agy does not support ACP, and live token streaming.
 
-[Unreleased]: https://github.com/SouthCarpet/antigravity-plugin/compare/v3.2.0...HEAD
+[Unreleased]: https://github.com/SouthCarpet/antigravity-plugin/compare/v3.3.0...HEAD
+[3.3.0]: https://github.com/SouthCarpet/antigravity-plugin/compare/v3.2.0...v3.3.0
 [3.2.0]: https://github.com/SouthCarpet/antigravity-plugin/compare/v3.1.0...v3.2.0
 [3.1.0]: https://github.com/SouthCarpet/antigravity-plugin/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/SouthCarpet/antigravity-plugin/compare/v3.0.0...v3.0.1

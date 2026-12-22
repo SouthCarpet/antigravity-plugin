@@ -153,7 +153,10 @@ describe("doctor: agy classification", () => {
     ["1.4.0", "verified", "ok", 0],
     ["1.5.2", "unmeasured", "warnings", 0],
     ["1.5.3", "verified", "ok", 0],
-    ["1.5.4", "beyond_measured", "warnings", 0],
+    ["1.5.4", "unmeasured", "warnings", 0],
+    ["1.6.0", "unmeasured", "warnings", 0],
+    ["1.6.1", "verified", "ok", 0],
+    ["1.6.2", "beyond_measured", "warnings", 0],
   ];
 
   for (const [version, classification, status, exitCode] of classificationCases) {
@@ -231,7 +234,7 @@ describe("doctor: --json envelope shape", () => {
     assert.deepEqual(Object.keys(payload.details.agy).sort(), ["classification", "path", "version"].sort());
     assert.deepEqual(Object.keys(payload.details.measuredRange).sort(), ["min", "newest"].sort());
     assert.equal(payload.details.measuredRange.min, "1.1.15");
-    assert.equal(payload.details.measuredRange.newest, "1.5.3");
+    assert.equal(payload.details.measuredRange.newest, "1.6.1");
     for (const entry of payload.details.flags) {
       assert.deepEqual(Object.keys(entry).sort(), ["flag", "state"].sort());
     }

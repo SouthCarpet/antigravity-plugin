@@ -34,7 +34,7 @@ mock.module('../scripts/lib/agent-runtime.mjs', {
       return { ...runtime.next };
     },
     resolveAgyBin: () => 'agy',
-    probeAgyModels: async () => ({ ok: false, reason: 'not scripted' }),
+    probeAgyModels: async () => ({ ok: true, text: 'gemini-4-neon-medium\tNeon' }),
     probeAgy: async () => ({ ok: true, version: 'test' }),
     DEFAULT_AGY_BIN: 'agy',
   },
@@ -277,7 +277,7 @@ describe('/antigravity:vision', () => {
     assert.equal(exit, 0);
     assert.match(cap.out.join(''), /red square/);
     assert.equal(runtime.calls.length, 1);
-    assert.equal(runtime.calls[0].model, 'gemini-3.8-flash-high');
+    assert.equal(runtime.calls[0].model, 'gemini-4-neon-medium');
     // vision has no --effort flag, so it must never
     // pick up task/rescue's default effort.
     assert.equal(runtime.calls[0].effort, undefined);
@@ -372,7 +372,7 @@ describe('/antigravity:vision', () => {
     assert.equal(payload.status, 'completed');
     assert.equal(typeof payload.jobId, 'string');
     assert.equal(payload.answer, 'described.');
-    assert.equal(payload.model, 'gemini-3.8-flash-high');
+    assert.equal(payload.model, 'gemini-4-neon-medium');
     assert.deepEqual(payload.imagePaths, [imagePath]);
     assert.equal(typeof payload.details, 'object');
   });

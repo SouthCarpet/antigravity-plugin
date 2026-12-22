@@ -1,6 +1,6 @@
 ---
 name: antigravity:task
-description: Free-form Antigravity task with state tracking (background by default)
+description: Free-form Antigravity task with state tracking (background by default). Supports --effort low|medium|high|xhigh|agy-default and --model-alias.
 ---
 
 STOP. This command runs a program. It is not a request for you to answer.

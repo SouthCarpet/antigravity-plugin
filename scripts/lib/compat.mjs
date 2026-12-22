@@ -16,7 +16,7 @@ import { compareVersions } from "./update.mjs";
 export const MIN_AGY_VERSION = "1.1.15";
 
 /** The newest agy version anyone has run this plugin against live. */
-export const LAST_MEASURED_AGY_VERSION = "1.5.3";
+export const LAST_MEASURED_AGY_VERSION = "1.6.1";
 
 /**
  * Every agy version that has an actual live-run row in the
@@ -38,6 +38,7 @@ export const MEASURED_AGY_VERSIONS = Object.freeze([
   "1.5.0",
   "1.5.1",
   "1.5.3",
+  "1.6.1",
 ]);
 
 /**

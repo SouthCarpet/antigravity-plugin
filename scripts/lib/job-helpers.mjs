@@ -32,7 +32,7 @@ import {
 } from "./state.mjs";
 import { withWorkspaceMutex } from "./atomic-state.mjs";
 import { requestFingerprint } from "./request-id.mjs";
-import { parseModelsListing, selectAliasModel } from "./model-alias.mjs";
+import { parseModelsListing, selectAliasModel, selectVisualDefault, VISUAL_ALIAS } from "./model-alias.mjs";
 import { SESSION_ID_ENV, findResumedJob } from "./job-control.mjs";
 import {
   checkProcessIdentity,
@@ -93,17 +93,15 @@ export const AGY_MODES = ["plan", "accept-edits"];
  * for the current CLI session (low|medium|high)"). agy 1.2.11 `--help`
  * lists a fourth choice, `max`, but no model on this account exposes it
  * (`raw-effort-max-default-model.txt`: "gemini-3.8-flash has no \"max\"
- * effort (available: low, medium, high)"), so the plugin keeps accepting
- * only these three plus the sentinel below. `vision` never exposes
+ * effort (available: low, medium, high)"), so that version did not support max. `vision` never exposes
  * `--effort`. `task` and `rescue` forward it with a plugin-side default
  * ({@link resolveRequestEffort}); `review` forwards it too, through
  * {@link EFFORT_CHOICES} and {@link resolveReviewEffort}, but with no
  * plugin-side default of its own.
  *
  * agy 1.3.1 `--help` lists `xhigh`, but every model refused `xhigh` and
- * `max` when probed on 2026-10-08, so `xhigh`
- * stays out of this list. */
-export const AGY_EFFORTS = ["low", "medium", "high"];
+ * `max` when probed on 2026-10-08. agy 1.6.1 lists xhigh variants. */
+export const AGY_EFFORTS = ["low", "medium", "high", "xhigh"];
 
 /**
  * The `--effort` value `task` and `rescue` apply when neither `--effort`
@@ -120,7 +118,7 @@ export const DEFAULT_AGY_EFFORT = "medium";
 /**
  * The `--effort` value that means "send no `--effort` flag at all; let agy
  * use whatever default the user configured on that machine".
- * It is the fourth accepted `--effort` value on `task` and `rescue`, and the
+ * It is the special `--effort` value on `task` and `rescue`, and the
  * caller's way to reach the pre-1.4.0 behaviour `DEFAULT_AGY_EFFORT`
  * replaced. Since agy 1.2.11 it is also the value `resolveRequestEffort`
  * stores automatically when `--model` is given without `--effort`.
@@ -128,8 +126,8 @@ export const DEFAULT_AGY_EFFORT = "medium";
 export const AGY_DEFAULT_EFFORT = "agy-default";
 
 /**
- * The four values `--effort` accepts on `task`, `rescue`, and `review`: agy's
- * own three ({@link AGY_EFFORTS}) plus the sentinel above. `vision` does not
+ * The five values `--effort` accepts on `task`, `rescue`, and `review`: agy's
+ * own four ({@link AGY_EFFORTS}) plus the sentinel above. `vision` does not
  * use this; it exposes no `--effort` at all.
  */
 export const EFFORT_CHOICES = [...AGY_EFFORTS, AGY_DEFAULT_EFFORT];
@@ -2188,32 +2186,35 @@ async function markWorkerVanished(workspaceRoot, jobId, workerPid, job, deps) {
   });
 }
 
+// Recheck the stored PID before recording failure or cleaning up a child process.
+export async function checkJobWorker(workspaceRoot, jobId, {
+  terminateTree = terminateProcessTree, isProcessAlive = processIsAlive,
+  readStartTime = readProcessStartTime, queryChildren = queryProcessChildren, platform, cleanupNow,
+} = {}) {
+  const job = readJobFile(workspaceRoot, jobId);
+  const workerPid = Number(job?.workerPid ?? job?.pid);
+  if (!isWorkerVanished(job, workerPid, isProcessAlive)) return job;
+  return markWorkerVanished(workspaceRoot, jobId, workerPid, job, {
+    terminateTree, isProcessAlive, readStartTime, queryChildren, platform, cleanupNow,
+  });
+}
+
 export async function waitForJob(
   workspaceRoot,
   jobId,
   {
     pollMs = 1000,
     timeoutMs = 30 * 60 * 1000,
-    isProcessAlive = processIsAlive,
     now = () => Date.now(),
     sleep = (ms) => new Promise((r) => setTimeout(r, ms)),
-    terminateTree = terminateProcessTree,
-    readStartTime = readProcessStartTime,
-    queryChildren = queryProcessChildren,
-    platform,
-    cleanupNow,
+    ...workerChecks
   } = {},
 ) {
   const deadline = timeoutMs > 0 ? now() + timeoutMs : null;
   const TERMINAL = new Set(["completed", "failed", "cancelled"]);
   while (true) {
-    let job = readJobFile(workspaceRoot, jobId);
+    const job = await checkJobWorker(workspaceRoot, jobId, workerChecks);
     if (!job || TERMINAL.has(job.status)) return job;
-    const workerPid = Number(job.workerPid ?? job.pid);
-    if (isWorkerVanished(job, workerPid, isProcessAlive)) {
-      job = await markWorkerVanished(workspaceRoot, jobId, workerPid, job, { terminateTree, isProcessAlive, readStartTime, queryChildren, platform, cleanupNow });
-      if (!job || TERMINAL.has(job.status)) return job;
-    }
     if (deadline !== null && now() >= deadline) return job;
     await sleep(pollMs);
   }
@@ -2274,6 +2275,30 @@ export function storedErrorMessage(result, failed) {
 /** Re-export so command modules can pull everything from one place. */
 export { runAgyPrint, resolveAgyBin };
 
+// Explicit alias errors take precedence. An implicit fallback warning only
+// makes sense if agy is available to run the request.
+export async function prepareVisualRun(kind, options) {
+  const explicit = options.model || options["model-alias"];
+  const choice = explicit ? await resolveVisualModel(kind, options) : null;
+  if (choice && !choice.ok) return { exit: reportModelResolutionFailure(kind, choice, options.json) };
+  const probed = await probeAgyForVerb(kind);
+  if (probed.line) return { exit: reportAgyUnavailable(kind, probed.line, options.json) };
+  const selection = choice ?? await resolveVisualModel(kind, options);
+  return { ...selection, version: probed.version };
+}
+
+/** Only implicit vision and media selections may fall back to the agy default. */
+export async function resolveVisualModel(kind, options, probe = probeAgyModels) {
+  if (options.model || options["model-alias"]) {
+    return resolveRequestModel({ modelOption: options.model, aliasOption: options["model-alias"], probe });
+  }
+  const selection = selectVisualDefault(await probe());
+  if (!selection.ok) {
+    process.stderr.write(`antigravity:${kind}: warning: ${selection.reason}. Using the agy default.\n`);
+  }
+  return { ok: true, model: selection.model ?? null, request: {} };
+}
+
 /** Resolve explicit choices before replaying any stored choice. Exact ids never probe. */
 export async function resolveRequestModel({ modelOption, aliasOption, effort, probe = probeAgyModels,
   workspaceRoot, kind, mode, conversationId, env }) {
@@ -2328,9 +2353,10 @@ export function reportedModelMismatchLine(kind, result, provenance) {
 }
 
 /** Build a display copy of the runtime argv, without resolving aliases or writing state. */
-export function buildRunPreview({ kind, prompt, options, addDirs = [], extraArgs = [], defaultModel, details = {} }) {
-  const alias = options['model-alias'] ?? null;
-  const model = alias ? '<unresolved alias>' : options.model ?? defaultModel ?? null;
+export function buildRunPreview({ kind, prompt, options, addDirs = [], extraArgs = [], visualDefault = false, details = {} }) {
+  const automatic = visualDefault && !options.model && !options['model-alias'];
+  const alias = options['model-alias'] ?? (automatic ? VISUAL_ALIAS : null);
+  const model = alias ? '<unresolved alias>' : options.model ?? null;
   const effort = kind === 'task' || kind === 'rescue'
     ? agyEffortArg(resolveRequestEffort(options.effort, model)) : undefined;
   const argv = agentRuntime.buildAgyArgs({ mode: 'print', addDirs, model, effort, extraArgs, timeoutMs: agyTimeoutMs() });
@@ -2339,7 +2365,9 @@ export function buildRunPreview({ kind, prompt, options, addDirs = [], extraArgs
   }
   return { prompt, argv, model: alias ? null : model, modelAlias: alias,
     modelResolution: alias ? 'unresolved' : model ? 'exact' : 'default',
-    modelResolutionNote: alias ? 'The real run resolves this alias through agy models.' : null,
+    modelResolutionNote: automatic
+      ? 'The real run looks up Neon medium through agy models and uses the agy default if unavailable.'
+      : alias ? 'The real run resolves this alias through agy models.' : null,
     addDirCount: addDirs.length, ...details };
 }
 

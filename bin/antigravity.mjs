@@ -30,7 +30,7 @@ const PREVIEW_HELP = '\n  --preview               show a fresh request; no probe
   '                          Aliases stay unresolved. Refuses background, wait,\n' +
   '                          continuation, request-id and show-result flags.\n';
 const COMMAND_HELP = {
-  media: 'Usage: media <file-path | youtube-url> [--prompt <text>] [--model <id> | --model-alias <alias>] [--expect <text>]... [--quality 360p|480p|720p] [--audio] [--transcript [--timestamps]] [--keep] [--output <path>] [--json] [--cwd <path>]',
+  media: 'Default model for analysis: Neon medium from agy models.\nUsage: media <file-path | youtube-url> [--prompt <text>] [--model <id> | --model-alias <alias>] [--expect <text>]... [--quality 360p|480p|720p] [--audio] [--transcript [--timestamps]] [--keep] [--output <path>] [--json] [--cwd <path>]',
   setup:
     'antigravity-plugin setup — one-time OAuth wizard.\n\n' +
     'Usage: antigravity-plugin setup [--skip-vision|--remove-vision] [--json]\n\n' +
@@ -50,7 +50,7 @@ const COMMAND_HELP = {
     '  --conversation <id>     resume a specific conversation\n' +
     '  --model-alias <alias>   resolve a listed family (conflicts with --model)\n' +
     '  --model <id>            agy model id for this run\n' +
-    '  --effort <low|medium|high|agy-default>  agy reasoning effort for this run\n' +
+    '  --effort <low|medium|high|xhigh|agy-default>  agy reasoning effort for this run\n' +
     "  --focus <text>          narrow the review's attention (max 500 chars)\n" +
     '  --preview               show what would be sent, no agy call (conflicts with\n' +
     '                          --background, --wait, --continue, --conversation)\n' +
@@ -79,7 +79,7 @@ const COMMAND_HELP = {
     '  --mode <plan|accept-edits>  agy execution mode for this run\n' +
     '  --model-alias <alias>   resolve a listed family (conflicts with --model)\n' +
     '  --model <id>            agy model id for this run\n' +
-    '  --effort <low|medium|high>  agy reasoning effort for this run\n' +
+    '  --effort <low|medium|high|xhigh|agy-default>  agy reasoning effort for this run\n' +
     '  --show-result           after --wait, print the finished job instead of\n' +
     '                          the dispatch envelope (needs --wait --background)\n' +
     '  --request-id <id>       idempotent dispatch: a repeat of the same request\n' +
@@ -97,7 +97,7 @@ const COMMAND_HELP = {
     '  --mode <plan|accept-edits>  agy execution mode for this run\n' +
     '  --model-alias <alias>   resolve a listed family (conflicts with --model)\n' +
     '  --model <id>            agy model id for this run\n' +
-    '  --effort <low|medium|high>  agy reasoning effort for this run\n' +
+    '  --effort <low|medium|high|xhigh|agy-default>  agy reasoning effort for this run\n' +
     '  --show-result           after a background --wait, print the finished\n' +
     '                          job instead of the dispatch envelope (needs --wait)\n' +
     '  --request-id <id>       idempotent dispatch: a repeat of the same request\n' +
@@ -114,7 +114,7 @@ const COMMAND_HELP = {
     'Flags:\n' +
     '  --prompt <text>         question to ask about the image(s)\n' +
     '  --model-alias <alias>   resolve a listed family (conflicts with --model)\n' +
-    '  --model <id>            agy model id (default gemini-3.8-flash-high)\n' +
+    '  --model <id>            agy model id (default Neon medium from agy models)\n' +
     '  --expect <text>         repeatable; check this text against the answer\'s\n' +
     '                          `## Transcription` section after a completed run\n' +
     '                          (substring check, not a truth check of the image)\n' +

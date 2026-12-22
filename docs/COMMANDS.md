@@ -165,8 +165,8 @@ waits up to 20 seconds and setup does not retry it. A nonzero exit
 from the interactive agy call is passed through unchanged. The standalone
 dispatcher can return 127 earlier when an explicit `AGY_BIN` path is missing.
 
-After successful OAuth, setup checks the pinned vision/media default
-`gemini-3.8-flash-high` with `agy models`. A valid listing without that id
+After successful OAuth, setup checks for Neon medium on the newest Neon version
+with `agy models`. A valid listing without that variant
 prints a warning. A failed or malformed listing prints "could not check
 whether the default model is still available". This check does not change
 exit codes. `--json` adds `details.defaultModelCheck` with `present`,
@@ -270,7 +270,7 @@ exit rule. Job model facts live in provenance and the reported model.
 review [--base <ref>] [--scope <auto|working-tree|branch>]
        [--background] [--wait] [--show-result]
        [--continue | --conversation <id>]
-       [--model <id> | --model-alias <alias>] [--effort <low|medium|high|agy-default>]
+       [--model <id> | --model-alias <alias>] [--effort <low|medium|high|xhigh|agy-default>]
        [--models <a,b>]
        [--focus <text>]
        [--preview] [--require-complete]
@@ -312,11 +312,11 @@ review [--base <ref>] [--scope <auto|working-tree|branch>]
 - `--model <id>` (additive) selects the agy model for this run, forwarded to
   agy on both the foreground and the background path, exactly as `rescue`'s
   `--model` already was.
-- `--effort <low|medium|high|agy-default>` (additive) selects agy's
+- `--effort <low|medium|high|xhigh|agy-default>` (additive) selects agy's
   reasoning effort for this run. Unlike `task`/`rescue`, review has no
   plugin-side default: with neither `--effort` nor `--model` given, no
   `--effort` flag reaches agy, unchanged from before this addition. An
-  explicit `low`, `medium`, or `high` is forwarded verbatim as
+  explicit `low`, `medium`, `high`, or `xhigh` is forwarded verbatim as
   `--effort <value>`. `agy-default` sends no `--effort` flag, the same as
   omitting it. Any other value is an argument error (exit 1) and agy is not
   started. The stored `request.effort` keeps whatever value the caller gave,
@@ -537,6 +537,7 @@ review [--base <ref>] [--scope <auto|working-tree|branch>]
 
   - A malformed value (not exactly two comma-separated, non-empty, distinct
     tokens) is refused on stderr only, exit 1, like the requirement above.
+  - A token that starts with a dash (including after leading whitespace) is refused on stderr, exit 1, before any agy call or state write.
   - A token with a control character (C0, DEL or C1, so a newline, tab or
     escape too) or more than 200 characters is refused the same way. Spaces,
     slashes, dots and colons are allowed in an exact id.
@@ -591,7 +592,7 @@ rescue <prompt...>
        [--background] [--wait] [--show-result] [--request-id <id>]
        [--resume] [--continue] [--fresh] [--conversation <id>]
        [--add-dir <path>]... [--mode <plan|accept-edits>]
-       [--model <id> | --model-alias <alias>] [--effort <low|medium|high|agy-default>] [--json] [--cwd <path>]
+       [--model <id> | --model-alias <alias>] [--effort <low|medium|high|xhigh|agy-default>] [--json] [--cwd <path>]
 ```
 
 All positional tokens are joined with spaces to form the prompt. A prompt is
@@ -630,8 +631,8 @@ characters.
 - `--model-alias <alias>` resolves an account family and conflicts with `--model`.
 - `--model <id>` (additive) selects the agy model for this run, forwarded to
   agy exactly as `vision`'s `--model` already was.
-- `--effort <low|medium|high|agy-default>` (additive) selects agy's reasoning
-  effort for this run. An explicit `low`, `medium`, or `high` is forwarded
+- `--effort <low|medium|high|xhigh|agy-default>` (additive) selects agy's reasoning
+  effort for this run. An explicit `low`, `medium`, `high`, or `xhigh` is forwarded
   verbatim as `--effort <value>`. With neither `--effort` nor `--model`, the
   plugin sends `medium`, unchanged since 2.0.0. With `--model` and no
   `--effort`, the plugin sends no `--effort` flag. agy applies the level
@@ -689,7 +690,7 @@ task <prompt...>
      [--background | --foreground] [--wait] [--show-result] [--request-id <id>]
      [--continue | --conversation <id>] [--prompt-file <path>]
      [--add-dir <path>]... [--mode <plan|accept-edits>]
-     [--model <id> | --model-alias <alias>] [--effort <low|medium|high|agy-default>] [--json] [--cwd <path>]
+     [--model <id> | --model-alias <alias>] [--effort <low|medium|high|xhigh|agy-default>] [--json] [--cwd <path>]
 ```
 
 All positional tokens are joined with spaces to form the prompt. A prompt is
@@ -744,8 +745,8 @@ required unless `--continue` or `--conversation` is supplied.
 - `--model-alias <alias>` resolves an account family and conflicts with `--model`.
 - `--model <id>` (additive) is forwarded to agy on both paths, as under
   `rescue` and `vision`.
-- `--effort <low|medium|high|agy-default>` (additive) follows the same rule
-  on both paths as under `rescue`: an explicit `low`, `medium`, or `high` is
+- `--effort <low|medium|high|xhigh|agy-default>` (additive) follows the same rule
+  on both paths as under `rescue`: an explicit `low`, `medium`, `high`, or `xhigh` is
   forwarded verbatim; with neither `--effort` nor `--model` the plugin sends
   `medium`; with `--model` and no `--effort` the plugin sends no `--effort`
   flag. agy applies the level carried by a variant id such as
@@ -873,7 +874,7 @@ is unchanged and the job record has no request id fields.
 Foreground only. One local file or one YouTube video. Audio: wav (audio/wav), mp3 (audio/mpeg), m4a (audio/mp4), aac (audio/aac), flac (audio/flac), ogg (audio/ogg), opus (audio/opus). Video: mp4 and m4v (video/mp4), mov (video/quicktime), webm (video/webm), mkv (video/x-matroska). Images use `vision`. Files must be regular files at most 100,000,000 bytes. Paths resolve from `--cwd` or the caller directory and then through realpath. agy opens exactly that path with `read_file`; only its directory is granted through `--add-dir`.
 
 - `--prompt`: default describes content and transcribes speech.
-- `--model`: default `gemini-3.8-flash-high`.
+- `--model` overrides the [Neon medium lookup](#model-aliases) for analysis.
 - `--expect`: same trimmed, repeatable transcription substring check as vision, at most 32 values, no exit-code change.
 - `--quality`: YouTube only; 360p default, 480p or 720p. A ceiling, not a promise that the source has that resolution. Needs ffmpeg when formats must merge.
 - `--audio`: YouTube m4a audio only. Conflicts with quality.
@@ -918,9 +919,7 @@ current directory and must name existing regular files.
 - `--prompt` defaults to: “Describe this image in concrete, specific detail:
   layout, elements, colors, text, and anything unusual.”
 - `--model-alias <alias>` resolves an account family and conflicts with `--model`.
-- `--model` defaults to `gemini-3.8-flash-high` and is forwarded to agy.
-  Before 3.0.0 the default was `gemini-3.6-flash-high`; pass
-  `--model gemini-3.6-flash-high` to keep it.
+- `--model` overrides the [Neon medium lookup](#model-aliases).
 - Vision is foreground-only. `--background` and `--wait` are not public flags.
 - The MCP server accepts `.png`, `.jpg`, `.jpeg`, `.webp`, and `.gif`, with a
   10 MiB maximum per source file. A directory symlink among the ancestors is
@@ -1036,6 +1035,8 @@ Without a reference, status lists active and up to eight recent jobs for the
 current session when `ANTIGRAVITY_PLUGIN_SESSION_ID` is set, or all sessions
 when it is absent. With a reference, it displays one job without session
 filtering.
+
+If the worker disappears, `status <job> --wait` confirms the loss and records a failed job with `worker_missing`. With `--exit-status`, it exits 1.
 
 A job reference can be an exact id, a unique id substring, or a 1-based index
 into the newest-first candidate list. Extra positional arguments are not
@@ -1459,10 +1460,22 @@ Queued background envelopes and `result <id> --json` carry the alias in
 
 `task`, `rescue`, `review`, `vision`, and `media` accept `--model-alias <alias>`.
 This flag conflicts with `--model`. Exact `--model <id>` is passed unchanged,
-without a listing or validation. Existing defaults apply when neither flag is given.
+without a listing. IDs that start with a dash are refused.
+
+With neither flag, vision and media analysis look up the newest Neon version
+and require its `-medium` variant. If the lookup fails, they omit `--model`
+and print one warning on stderr. Explicit aliases still fail if unavailable.
+Transcript-only media uses no model. Preview makes no lookup and shows
+`modelAlias: "neon"`, `model: null`, `modelResolution: "unresolved"` and
+`--model <unresolved alias>`. The note explains the fallback.
+See the [selection rules and warnings](COMPATIBILITY.md#model-selection-in-330).
 
 | Alias | Case-insensitive token in the listed id |
 |---|---|
+| `neon` | `neon` |
+| `carbon` | `carbon` |
+| `helium` | `helium` |
+| `hydrogen` | `hydrogen` |
 | `flash` | `flash` |
 | `argon` | `argon` |
 | `pro` | `pro` |
@@ -1471,6 +1484,7 @@ without a listing or validation. Existing defaults apply when neither flag is gi
 | `gpt-oss` | `gpt-oss` |
 
 Alias names are case-sensitive. Model-id token matching is case-insensitive.
+Aliases skip Orchestrator IDs. Use an exact ID to request one.
 One `agy models` call fetches the account listing. Each nonblank row must be
 `id<TAB>name`, with exactly two nonempty fields. Duplicate ids keep the first
 name. Row order has no effect. The first numeric version in the id is compared
@@ -1514,15 +1528,15 @@ warning are absent. The reported model comes only from agy's result event
 ## Run preview
 
 On task, rescue, vision and media, `--preview` validates local input and shows a fresh foreground request without an agy probe, model listing, download or state write. It works without agy. It returns 0 on valid input; validation failures keep their normal exit codes. Alias values stay unresolved until a real run calls `agy models`. `--add-dir` values are redacted; only their count is shown.
-For diff previews, see [review](#review). Vision and media retain their normal default model. Task and rescue retain their normal effort selection.
+For diff previews, see [review](#review). Vision and media show their default as an unresolved alias. Task and rescue retain their normal effort selection.
 
 The JSON envelope has status `preview`, jobId `null`, answer `null`, and these details keys:
 
 - `prompt`: the text sent over stdin. A local vision or media preview includes the file path here because the real prompt names the file. No other field holds a path. For YouTube, downloaded bytes and paths are unavailable, so placeholders mark them.
 - `argv`: the shared runtime builder's ordered argv, including print timeout and the stream-json tail. Each add-dir value is the directory count as a string; an alias model value is `<unresolved alias>`.
-- `model`: an exact id or the normal default, or null for an unresolved alias or no model.
-- `modelAlias`: the requested alias, or null.
-- `modelResolution`: `default` when no model id is sent (task or rescue without a model flag), `exact` when an id is sent (including the built-in default id for vision and media), or `unresolved` for an alias.
+- `model`: an exact id, or null for an unresolved alias or no model.
+- `modelAlias`: the requested alias, the implicit `neon` alias for vision and media analysis, or null.
+- `modelResolution`: `default` when no model id is sent (task or rescue without a model flag), `exact` for an exact id, or `unresolved` for an explicit or implicit alias.
 - `modelResolutionNote`: states that the real run resolves an alias through agy models, or null.
 - `addDirCount`: number of additional readable directories. Paths are never listed as argv values.
 - Media `source`: local or youtube.

@@ -9,8 +9,8 @@ changes](#deprecation-and-compatibility-changes)). A behavior is public only
 when this document or the [commands reference](./COMMANDS.md) says it is
 promised.
 
-Plugin 3.2.0 is this package's version number. Measured versions of Google's
-Antigravity CLI span 1.1.15 to 1.5.3; newest measured 1.5.3. Coverage differs
+Plugin 3.3.0 is this package's version number. Measured versions of Google's
+Antigravity CLI span 1.1.15 to 1.6.1; newest measured 1.6.1. Coverage differs
 by version. The 1.4.0 checks cover native discovery, `doctor`, `task`,
 `status`, `result`, running-job `cancel`, `rescue`, `review`, and one simple
 `vision` image. `setup` was not run on 1.4.0. See the
@@ -27,7 +27,7 @@ change the plugin version.
 | Public verbs | Ten: setup, review, rescue, task, media, vision, status, result, cancel, doctor. |
 | Optional YouTube tools | yt-dlp 2026.10.26; ffmpeg for video merges. Local media needs neither. |
 | Node.js | `>=22.3.0` |
-| Google Antigravity CLI | Measured versions span `agy` 1.1.15 to 1.5.3; newest measured 1.5.3. Coverage differs by version. See the [per-version table](#supported-matrix) for live results and limits. |
+| Google Antigravity CLI | Measured versions span `agy` 1.1.15 to 1.6.1; newest measured 1.6.1. Coverage differs by version. See the [per-version table](#supported-matrix) for live results and limits. |
 
 The standalone package-binary spelling (`antigravity-plugin`) is the CLI
 interface name after install. The published npm package is
@@ -62,6 +62,7 @@ probe does not promise that an unlisted agy version is compatible.
 | 1.5.0 | On 2026-11-04: setup --skip-vision, task foreground/background, status/result/cancel lifecycle, rescue, plain review and findings review, vision. The native doctor attempt was denied; its alternate skip-permission run is not a normal-wrapper pass. Probe ids dated 2026-11-04: (setup-skip-vision.txt, task-bg-wait.txt, cancel.txt, rescue.txt, review-plain.txt, review-findings.txt, vision.txt, native-doctor.txt, native-doctor-skip.txt). Media and doctor tool probes on 2026-11-06 are recorded below. | 2026-11-06 |
 | 1.5.1 | Media local and YouTube probes, near-cap file and doctor. Partial coverage and exact outcomes below. The installed binary reported 1.5.1 during these runs; 1.5.0 remains the separate measurement above. | 2026-11-06 |
 | 1.5.3 | Standalone measured pass: plugin version and review help; doctor receipt (warnings, exit 0); foreground task (OK, total=7880 in=7875 out=5); rescue (RESCUE, total=7906 in=7874 out=32); working-tree review (APPROVE, total=16895 in=15348 out=1547); vision using the existing registration (red, total=29403 in=27288 out=2115); local one-second red MP4 media (Red, total=16914 in=16353 out=561); YouTube jNQXAC9IVRw transcript-only (captions, no model or usage trailer); status list and result. The first review command used unsupported --path and was refused before agy; the supported retry passed. Not run: setup, setup --remove-vision, hosts 2 to 4, agy 1.5.2, background/cancel and other optional flags. Coverage is partial. | 2026-11-09 |
+| 1.6.1 | Standalone measured pass on Windows with plugin 3.3.0, in an isolated profile: `setup` (sign-in check and vision registration); `doctor` (status `ok`, agy `verified`); `task` foreground, and background with `status --wait` and `result`; `status` list; `cancel` of a running job; `rescue`; `review`, plain and with `--findings-json` (`findingsStatus: "valid"`), both found a planted subtraction bug; `vision` and local audio `media` without a model flag, both on `gemini-4-neon-medium`; the aliases `neon`, `carbon`, `helium` and `hydrogen`; `--effort xhigh` with the `neon` alias (`gemini-4-neon-xhigh`). Measured refusal: `--model gemini-4-neon-low --effort xhigh` failed with `run_failed`, because agy rejects the pair. agy reported no serving model, so these model ids are the requested ids. The account listed 23 models. Neon, Helium and Hydrogen had xhigh variants; Carbon did not. Not measured: `setup --skip-vision` and `--remove-vision`, video and YouTube `media`, background `rescue` and `review`, `--continue`, `--conversation`, `--add-dir`, `--preview`, `--models`, other optional flags, plugin installation and host wrappers. Coverage is partial. | 2026-12-21 |
 
 The 1.1.15 and 1.1.17 runs included the usage trailer on `vision` and
 `result`. The 1.1.24 runs covered foreground and background `rescue` and
@@ -72,7 +73,7 @@ job. The runs also covered headless auto-denial detection and the
 the same runtime paths and pass the fake-agy suite. They were not run live on
 1.1.24.
 
-The newest measured version is agy 1.5.3, on 2026-11-09. Each row states
+The newest measured version is agy 1.6.1, on 2026-12-21. Versions 1.5.4 through 1.6.0 were not measured. Each row states
 what passed and what was not run. The historical 1.3.1 row retains its
 per-verb results from 2026-10-08. The agy
 changelogs for 1.2.13 to 1.3.0 were read, not measured. The previous smoke-only measurement is agy 1.2.12, on
@@ -172,8 +173,8 @@ A bad model or effort still emits an `error:` marker, and on agy 1.2.11 the
 bad-effort message listed `valid: low, medium, high, max`
 (`raw-fatal-bad-model.txt`, `raw-fatal-bad-effort.txt`). On agy 1.3.1 it reads
 `invalid --effort "bogus" (valid: low, medium, high, xhigh, max)`
-(`probe-D5-effort-bogus.txt`). The list now names `xhigh`, but no model
-accepts it. The plugin keeps `low|medium|high|agy-default` for this reason
+(`probe-D5-effort-bogus.txt`). The list named `xhigh`, but no tested model
+accepted it then
 (see [Effort levels on agy 1.3.1](#effort-levels-on-agy-131)).
 
 The denied member from agy 1.1.27 was `read_url` (`displayName`
@@ -388,10 +389,9 @@ The error names the levels the model has:
   each (`probe-D6-effort-matrix-extra.txt`). `gemini-3.1-pro` has only `low`
   and `high`. `gpt-oss-120b` has only `medium`.
 
-The plugin therefore keeps `low|medium|high|agy-default`. It would add a level
-that every model refuses. The plugin itself refuses `--effort xhigh` before it
-starts agy (`probe-effort-xhigh.txt`). If a later agy version accepts `xhigh`
-for a model, the plugin can add it after a probe shows it.
+At that time the plugin refused `--effort xhigh` before starting agy
+(`probe-effort-xhigh.txt`). Version 3.3.0 accepts it because agy 1.6.1
+lists models with this level.
 
 ## Public command surface
 
@@ -496,7 +496,7 @@ fields in envelope version 1:
 | Field | 3.x contract |
 |---|---|
 | `schemaVersion` | The integer `1`. An incompatible envelope change requires a new value. |
-| `command` | One of `review`, `rescue`, `task`, `vision`, `media`, `status`, `result`, `cancel`, `doctor`, or `setup`, matching the invoked verb. |
+| `command` | One of `review`, `rescue`, `task`, `media`, `vision`, `status`, `result`, `cancel`, `doctor`, or `setup`, matching the invoked verb. |
 | `status` | A string describing the represented outcome or state. Foreground delegated success is `completed`; a successful background dispatch is `queued`; a deduplicated `--request-id` dispatch reports the current status of the existing job; an empty review is `no_changes`; `review --preview` is `preview`, `jobId: null`, `answer: null`; `review --models` is `paired`, `jobId: null`, `answer: null`, representing TWO jobs under `details.jobs` instead of one (see [Review with two models](#review-with-two-models-320)). `status` and `result` expose the represented job's stored status when they address one job. A status list uses `ok`. Cancellation paths that emit output use `cancelled`, `cancel_failed`, or `state_busy`. `doctor` uses `"ok"`, `"warnings"`, or `"problems"`, always with `jobId: null` and `answer: null` (see [`doctor`](#additive-surface-added-after-100)). |
 | `jobId` | The tracked job id as a string when the output represents one job, otherwise `null`. Successful background dispatch always supplies it. Foreground `review`, `rescue`, `task`, and `vision` also supply their tracked job id. |
 | `answer` | Opaque human-facing/model-generated text as a string when the command returns an answer, otherwise `null`. Its prose, Markdown, field-like conventions, and all other internal structure are explicitly unstable. Consumers may display or store it but must not parse it as a review/result schema. For structured review findings, use `review --findings-json` and read `details.findings` (see [Structured output flag](#structured-output-flag)). |
@@ -1052,7 +1052,7 @@ meaning:
 
 - `--model <id>` on `task` and `rescue`, forwarded to agy exactly as
   `vision`'s `--model` already was.
-- `--effort <low|medium|high>` on `task` and `rescue`. An explicit value is
+- `--effort <low|medium|high|xhigh|agy-default>` on `task` and `rescue`. An explicit value is
   forwarded verbatim. With neither `--effort` nor `--model`, the plugin sends
   `medium`, unchanged since 2.0.0. With `--model` and no `--effort`, it sends
   no `--effort` flag and stores `request.effort: "agy-default"`
@@ -1140,7 +1140,7 @@ meaning:
   `status --json`). The count is `0` when nothing was denied.
   `deniedActions` is stored on the job record and on the stored result.
   Records written by older versions have neither field and still render.
-- Stored `request.effort` (string, one of `low|medium|high|agy-default`) on
+- Stored `request.effort` (string, one of `low|medium|high|xhigh|agy-default`) on
   `task` and `rescue` job records: `medium` when the caller passed neither
   `--effort` nor `--model`; `agy-default` when the caller passed `--model` and
   no `--effort` (since 2.0.2); the explicit value otherwise.
@@ -1151,7 +1151,7 @@ meaning:
   "store what the caller gave" rule `task`/`rescue` already follow for their
   own explicit values. The background worker revalidates the stored value and
   fails the job before starting agy on an unknown one.
-- `--model <id>`, `--effort <low|medium|high|agy-default>`, and
+- `--model <id>`, `--effort <low|medium|high|xhigh|agy-default>`, and
   `--focus <text>` on `review`, forwarded on both the foreground and the
   background path. Unlike `task`/`rescue`,
   `review` has no plugin-side effort default: with neither flag given, no
@@ -1380,7 +1380,7 @@ meaning:
   line saying so. If the directory cannot be changed, no step runs and the
   exit code is 1. See [`update`](./COMMANDS.md#update).
 - **`vision` default model** (3.0.0, breaking): `gemini-3.8-flash-high`. It
-  was `gemini-3.6-flash-high`. `--model gemini-3.6-flash-high` restores it.
+  was `gemini-3.6-flash-high`. `--model gemini-3.6-flash-high` selects it where still available.
 - `request.findingsJson` (additive, 2026-09): `true` on a job record started
   with `review --findings-json`, absent otherwise. The background worker
   fails the job before starting agy when the stored value is not a boolean.
@@ -1654,7 +1654,7 @@ neither `--model` nor `--effort` is unchanged. This is the compatibility
 boundary.
 
 **3.0.0 changed the default model of `vision`.** With no `--model`, `vision`
-now uses `gemini-3.8-flash-high`. Through 2.1.0 it used
+used `gemini-3.8-flash-high` in 3.0.0. Through 2.1.0 it used
 `gemini-3.6-flash-high`. This is the only breaking change in 3.0.0. Every
 verb, flag, exit code, `--json` field, and state location of 2.x keeps its
 meaning.
@@ -1677,10 +1677,19 @@ No 2.x release announced this change first. The contract above allows a
 breaking change in a major release, so 3.0.0 makes it without a deprecation
 period.
 
-What you may notice: the `model` field of a `vision` `--json` envelope, and
-`provenance.model` on the job, name the new model. Each run costs more
-tokens. To keep the old behavior, pass `--model gemini-3.6-flash-high`. That
-model can fail with the 503 capacity error again.
+In 3.0.0, the `model` field of a `vision` `--json` envelope and
+`provenance.model` named the Flash variant. The measured runs used more
+tokens. Exact IDs still require the account to support that model.
+
+**3.3.0 changed the default model of `vision` and `media`**, under the
+upstream-break exception below. Through 3.2.0, with no `--model` and no
+`--model-alias`, both sent `gemini-3.8-flash-high`. On agy 1.6.1, on
+2026-12-21, the measured account no longer listed that id, and agy refused it
+with `invalid model selection`, so a default run fails. Since 3.3.0 both take
+the medium variant of the newest Neon version from `agy models`. If the listing
+fails or holds no such variant, they send no `--model` and agy chooses. To pin
+a model, pass `--model <id>`; `--model gemini-3.8-flash-high` still selects the
+old default where the account lists it.
 
 A documented public 3.x surface will be marked deprecated in release notes
 and documentation and retained through at least one subsequent 3.x minor
@@ -1704,7 +1713,7 @@ called out when it affects observable output.
 
 ## Media channel and size cap
 
-Media uses agy read_file plus --add-dir for only the file directory. It does not use the vision MCP server. The historical read_file limitation in that server header describes agy 1.1.11. On agy 1.5.0 the earlier probes delivered real audio/video; these new command probes ran against the installed agy 1.5.1 binary. The default media model is gemini-3.8-flash-high, matching vision.
+Media uses agy read_file plus --add-dir for only the file directory. It does not use the vision MCP server. The historical read_file limitation in that server header describes agy 1.1.11. On agy 1.5.0 the earlier probes delivered real audio/video; these new command probes ran against the installed agy 1.5.1 binary. Media now uses the same Neon medium lookup as vision.
 
 The cap is 100,000,000 bytes (decimal 100 MB). A real 99,993,947-byte, approximately eight-minute 480p MP4 passed on 2026-11-06 with agy 1.5.1: the answer described the picture and repeated speech, including pineapple and 42. Measured usage was total=96509 in=91222 out=5287. The fixture joins four copies of the earlier 24,982,222-byte probe. No cap reduction was needed. Probe ids dated 2026-11-06: near-generation.txt, near-cap.out and near-cap.err. The cap is a local guard, not a promise about every codec or future upstream limit.
 
@@ -1738,6 +1747,23 @@ Version-probe load measurements (2026-11-04): `agy --version` took 0.9 to 1.4 se
 
 Load regression probes on 2026-11-06: `load-local` (`clip.mp4 --expect ZEBRA`) completed with `all_found`, and `load-transcript` (YouTube `jNQXAC9IVRw`, `--transcript --prompt "One sentence."`) completed. Each ran while `npm test` was active. Both used agy 1.5.1.
 
+### Model selection in 3.3.0
+
+- `neon` selects the Neon family.
+- `carbon` selects the Carbon family.
+- `helium` selects the Helium family.
+- `hydrogen` selects the Hydrogen family.
+- Aliases exclude IDs containing `orchestrator`, ignoring case. This keeps `pro` and `neon` separate from Orchestrator.
+- `--effort xhigh` passes through on task, rescue and review. An explicit alias must have the matching suffix.
+- With no explicit selection, vision and media analysis use the newest Neon version at medium. They omit `--model` if that variant is unavailable. The vision JSON field `model` is then null.
+- The fallback prints `antigravity:<verb>: warning: <reason>. Using the agy default.` once. The verb is `vision` or `media`. Reasons are `listing failed`, `empty listing`, `unparsable listing`, `Neon family absent` and `Neon medium unavailable`.
+- Setup checks the same variant. On a valid listing without it, setup prints `antigravity:setup: warning: Neon medium is unavailable.`
+- Preview shows the unresolved Neon alias. Its note reads `The real run looks up Neon medium through agy models and uses the agy default if unavailable.` No fields were added to preview, JSON or job provenance.
+- A single-job status wait confirms a missing worker and records failure with `worker_missing`.
+- A `--model` value that starts with a dash, also after leading spaces, never reaches agy. The message is `runAgyPrint: model must not start with a dash`. Foreground `task`, `rescue`, `review` and `vision` print it on stderr and exit 1. A background job fails in its worker and stores it. `media` prints `Media run failed.`, exits 1 and stores it on the job. A value that starts with `--` fails earlier, during argument parsing, as `missing value for --model`.
+- `review --models` refuses a token that starts with a dash, also after leading spaces, on stderr with exit 1, before any agy call or state write. The message is `--models token "<token>" must not start with a dash`.
+- The newest measured agy version is 1.6.1. `doctor` reports it as `verified`, and `setup` and `status` print no version warning for it.
+
 ### Model aliases (3.2.0)
 
 - Flag `--model-alias <alias>` on task, rescue, review, vision, and media.
@@ -1763,8 +1789,8 @@ Load regression probes on 2026-11-06: `load-local` (`clip.mp4 --expect ZEBRA`) c
 - Stderr warning: agy reported a different model, with no exit-code change.
 - Module `scripts/lib/model-alias.mjs` contains parsing and numeric selection.
 
-The measured listing is agy 1.5.3 on one account: 13 `id<TAB>name` rows.
-The fixture is `tests/fixtures/models-agy-1.5.3.txt`. This proves the shape,
+The earlier listing was agy 1.5.3 on one account: 13 `id<TAB>name` rows.
+The fixtures are `tests/fixtures/models-agy-1.5.3.txt` and `tests/fixtures/models-agy-1.6.1.txt`. This proves the shape,
 not every account, future listing format, or model availability. Each alias
 matches its literal family token; `pro` never maps to `argon`. Newer agy
 versions with this shape use the same path, without a version ceiling.
