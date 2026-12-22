@@ -60,14 +60,17 @@ function sources(dirs) {
     .map(file => join(dir, file)));
 }
 
-// A model id names a version, a size or a family after its vendor prefix; the host name
-// claude-code names none. Limit: an id joined from parts ('claude-' + family) is not seen.
+// A model id names a version, a size, a family or an effort level after its vendor prefix; the
+// host name claude-code names none. Limits: an id joined from parts ('claude-' + family) is not
+// seen, and neither is an id with none of these parts ('gemini-ultra').
 const FAMILY_WORDS = new Set(['neon', 'carbon', 'helium', 'hydrogen', 'flash', 'argon', 'pro',
   'sonnet', 'opus', 'haiku', 'fable', 'orchestrator']);
+const EFFORT_WORDS = new Set(['low', 'medium', 'high', 'xhigh']);
+const namesModel = part => /^\d/.test(part) || FAMILY_WORDS.has(part) || EFFORT_WORDS.has(part);
 
 function modelIds(text) {
-  return (text.match(/\b(?:gemini|claude|gpt-oss)-[\w.-]+/gi) ?? []).filter(name =>
-    name.toLowerCase().split(/[-.]/).slice(1).some(part => /^\d/.test(part) || FAMILY_WORDS.has(part)));
+  return (text.match(/\b(?:gemini|claude|gpt-oss)-[\w.-]+/gi) ?? [])
+    .filter(name => name.toLowerCase().split(/[-.]/).slice(1).some(namesModel));
 }
 
 // The string and template literals of a module. Comments and regular expressions are not read.
@@ -93,7 +96,8 @@ test('runtime defaults contain no fixed model ids', () => {
   for (const file of sources(['bin', 'scripts'])) assert.deepEqual(fixedModelIds(file), [], file);
 });
 
-const HARD_CODED_IDS = ['gemini-3.5-pro', 'gemini-4-neon', 'claude-sonnet-5-5', 'gpt-oss-120b', 'gemini-helium'];
+const HARD_CODED_IDS = ['gemini-3.5-pro', 'gemini-4-neon', 'claude-sonnet-5-5', 'gpt-oss-120b', 'gemini-helium',
+  'gemini-xenon-medium', 'claude-mythos-low'];
 for (const quote of ['"', "'", '`']) {
   test(`the model id check reads ids in ${quote} quotes`, () => {
     const source = HARD_CODED_IDS.map((id, i) => `const model${i} = ${quote}${id}${quote};`).join('\n');
