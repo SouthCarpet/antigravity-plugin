@@ -1685,7 +1685,7 @@ tokens. Exact IDs still require the account to support that model.
 upstream-break exception below. Through 3.2.0, with no `--model` and no
 `--model-alias`, both sent `gemini-3.8-flash-high`. On agy 1.6.1, on
 2026-12-21, the measured account no longer listed that id, and agy refused it
-with `invalid model selection`, so a default run failed. Since 3.3.0 both take
+with `invalid model selection`, so a default run fails. Since 3.3.0 both take
 the medium variant of the newest Neon version from `agy models`. If the listing
 fails or holds no such variant, they send no `--model` and agy chooses. To pin
 a model, pass `--model <id>`; `--model gemini-3.8-flash-high` still selects the
